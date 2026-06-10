@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LCM 智能问答助手 — 面试问答全案</title>
+<style>
+  :root {
+    --red: #e74c3c; --orange: #f39c12; --green: #27ae60;
+    --blue: #2c3e50; --light-blue: #3498db;
+    --bg: #fafbfc; --card-bg: #ffffff; --text: #2c3e50;
+    --text-secondary: #5a6c7d; --border: #e1e4e8;
+    --shadow: 0 1px 3px rgba(0,0,0,.08); --radius: 8px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    font-size: 15px; line-height: 1.8; color: var(--text); background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+  .container { max-width: 1000px; margin: 0 auto; padding: 40px 24px; }
+
+  .cover { text-align: center; padding: 50px 0 36px; border-bottom: 2px solid var(--border); margin-bottom: 36px; }
+  .cover h1 { font-size: 30px; font-weight: 700; color: var(--blue); margin-bottom: 10px; }
+  .cover .subtitle { font-size: 16px; color: var(--text-secondary); }
+  .cover .meta { font-size: 13px; color: #94a3b8; margin-top: 6px; }
+
+  .toc { background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px 28px; margin-bottom: 32px; }
+  .toc h2 { font-size: 19px; margin-bottom: 14px; color: var(--blue); }
+  .toc ol { padding-left: 20px; }
+  .toc li { margin-bottom: 4px; font-size: 14px; line-height: 1.6; }
+  .toc a { color: var(--light-blue); text-decoration: none; }
+
+  .section { margin-bottom: 32px; }
+  .section h2 { font-size: 22px; color: var(--blue); border-left: 4px solid var(--light-blue); padding-left: 12px; margin-bottom: 18px; }
+
+  .qa { background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px 26px; margin-bottom: 20px; box-shadow: var(--shadow); }
+  .qa.danger { border-left: 3px solid var(--red); }
+  .qa.warning { border-left: 3px solid var(--orange); }
+  .qa.success { border-left: 3px solid var(--green); }
+
+  .qa .q-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+  .qa .q-label.danger { color: var(--red); }
+  .qa .q-label.warning { color: var(--orange); }
+  .qa .q-title { font-size: 17px; font-weight: 700; color: var(--blue); margin-bottom: 4px; }
+
+  .qa .a-label { font-size: 13px; font-weight: 700; color: var(--green); margin-top: 14px; margin-bottom: 6px; border-bottom: 1px dashed #c6f6d5; padding-bottom: 4px; }
+  .qa .a-body { color: #1a202c; font-size: 14.5px; }
+  .qa .a-body p { margin-bottom: 10px; text-indent: 2em; }
+  .qa .a-body p.no-indent { text-indent: 0; }
+  .qa .a-body ul, .qa .a-body ol { padding-left: 22px; margin-bottom: 10px; }
+  .qa .a-body li { margin-bottom: 5px; }
+  .qa .a-body code { background: #f1f5f9; padding: 1px 5px; border-radius: 3px; font-size: 13px; color: #c53030; }
+  .qa .a-body strong { color: #1a365d; }
+
+  .followup { background: #fff5f5; border: 1px solid #fed7d7; border-radius: 6px; padding: 14px 16px; margin-top: 14px; }
+  .followup .fu-label { font-weight: 700; color: var(--red); font-size: 13px; margin-bottom: 6px; }
+  .followup .fu-body { font-size: 14px; color: #5a3e3e; }
+
+  .highlight-box { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 6px; padding: 14px 16px; margin: 12px 0; font-size: 14px; color: #1e40af; }
+
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13.5px; }
+  table th { background: #f1f5f9; padding: 9px 12px; text-align: left; font-weight: 600; border: 1px solid var(--border); }
+  table td { padding: 9px 12px; border: 1px solid var(--border); vertical-align: top; }
+
+  .tips { background: #f0fff4; border: 1px solid #c6f6d5; border-radius: var(--radius); padding: 18px 22px; margin: 18px 0; }
+  .tips h4 { color: #046c4e; margin-bottom: 8px; }
+  .tips ul { padding-left: 20px; }
+  .tips li { margin-bottom: 5px; font-size: 14px; }
+
+  hr { border: none; border-top: 1px solid var(--border); margin: 26px 0; }
+
+  @media print {
+    body { font-size: 12px; line-height: 1.6; color: #000; background: #fff; }
+    .container { max-width: 100%; padding: 0; }
+    .qa { box-shadow: none; break-inside: avoid; }
+    .section { break-inside: avoid; }
+    .cover { padding: 20px 0 16px; }
+    @page { size: A4; margin: 1.8cm 1.5cm; }
+    @page :first { margin-top: 1.2cm; }
+  }
+  .page-break { page-break-before: auto; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="cover">
+  <h1>LCM 智能问答助手 — 面试问答全案</h1>
+  <div class="subtitle">包含完整回答脚本，可直接背诵练习</div>
+  <div class="meta">目标岗位：小红书 AI Native 产品全栈设计研发 | 2026-06-09</div>
+</div>
+
+<div class="toc">
+  <h2>目录</h2>
+  <ol>
+    <li><a href="#s1">项目深挖类（10 题，完整回答脚本）</a></li>
+    <li><a href="#s2">Agent / AI 应用八股（8 题）</a></li>
+    <li><a href="#s3">Java / 后端八股（8 题）</a> + <a href="#s3-5">框架底层原理（5 题）</a></li>
+    <li><a href="#s4">行为 / 软技能（4 题）</a></li>
+    <li><a href="#s5">JD Gap 预警（5 题）</a></li>
+    <li><a href="#s6">高频基础八股 — 高并发/限流/网络/设计模式/OS（9 题）</a></li>
+    <li><a href="#s7">字节LBS面试真题 — Agent+基础设施（17 题）</a></li>
+    <li><a href="#s8">面试策略与话术建议</a></li>
+  </ol>
+</div>
+
+<!-- ================================================================== -->
+<!-- SECTION 1: PROJECT DEEP DIVE — FULL ANSWER SCRIPTS                  -->
+<!-- ================================================================== -->
+<div class="section page-break" id="s1">
+  <h2>一、项目深挖类 — 完整回答脚本</h2>
+
+  <!-- Q1 -->
+  <div class="qa danger">
+    <div class="q-label danger">🔴 几乎必问 · 第1题</div>
+    <div class="q-title">"意图识别从 78% 到 96%，你怎么做的？"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>这个问题我从三个维度来讲：问题诊断、优化措施、评测验证。</p>
+      <p><strong>首先是问题诊断。</strong>初始版本只给了 8 个意图类别的标签定义和每条 1 个 Few-shot 示例，没有告诉 LLM 为什么这么分，也没有给出分类的思考过程。这导致两个问题：一个是分类边界模糊——比如用户问"实例化失败怎么回滚"，这到底是 API_QUERY 还是 TROUBLESHOOT？LLM 没有推理框架来区分；另一个是长尾表达覆盖不了——用户的口语化问法千奇百怪，一个示例根本不够。</p>
+      <p><strong>然后是优化措施。</strong>核心是引入 Chain of Thought。我跟 LLM 说：先判断问法特征——是问定义概念，还是在描述故障现象？再看有没有技术实体——有没有告警码、接口名、命令名？最后综合判断类别。这样 LLM 不是直接猜，而是先推理再给结论。而且我把每个类别从 1 个示例扩展到 3-4 个，覆盖不同问法风格。兜底用 LCM_OTHER——当 LLM 不确定时，降级到通用概念检索（CONCEPT_PROMPT），尽力回答。</p>
+      <p><strong>评测方面也很关键。</strong>我构造了一个 200 条的标注测试集，来源是线上真实日志采样加人工标注，还故意放了 30 条边界模糊的对抗样本。每次改 Prompt 就跑全量评测，记录混淆矩阵，看哪些类别之间容易误分。比如早期 API_QUERY 和 COMMAND_QUERY 混淆严重——用户问"用什么命令查 VNF 状态"，这是一个 COMMAND_QUERY，但 Prompt 对"命令"这个信号不够敏感。加了 CoT 后，LLM 识别到"查 VNF 状态"可能是 API 也可能是命令，但看到"命令"这个关键词，优先路由到 COMMAND_QUERY。</p>
+      <p>核心数据：初始准确率约 78%，加入 CoT + 扩展 Few-shot 后提升到 91%，持续调优后达到 96%（基于内部标注测试集评测，非 RAGAS 框架——RAGAS 评测的是 RAG 检索和回答质量）。</p>
+      <div class="followup">
+        <div class="fu-label">追问：如果上线后遇到完全没见过的问法，怎么处理？</div>
+        <div class="fu-body">我的防线有三层。第一层，查询改写——即使用的是完全没见过的口语表达，改写模块会把它转成标准化的检索 query，降低对意图识别的依赖。第二层，LCM_OTHER 兜底——即使分到了通用类别，也会走 CONCEPT_PROMPT 尽力回答。第三层，线上持续收集低置信度样本，定期回灌到 Few-shot 示例中。另外线上会持续收集低置信度样本，定期回灌到训练集和 Few-shot 示例中。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="qa danger">
+    <div class="q-label danger">🔴 几乎必问 · 第2题</div>
+    <div class="q-title">"你简历写的 ES 混合检索，具体是怎么做的？为什么这么做？"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>简历上写的"ES 混合检索"，展开来说是一个三条 pipeline 的组合：双路独立召回 → RRF 排名融合 → BGE-Reranker 精排。叫它"混合检索"是因为同时用了向量和全文两种检索方式，但实现上我没有用 ES 8.x 内置的 Hybrid API，而是自己组装。</p>
+      <p><strong>架构上，</strong>第一路是 KNN 向量检索——把用户 query 用 text-embedding-v4 编码成 1536 维向量，在 ES 里做 ANN 搜索，擅长捕捉语义相似。比如用户问"怎么扩容"，能命中"Scale Out 操作指南"，虽然关键词完全不重叠。第二路是 BM25 全文检索——用 IK 分词器做关键词匹配，擅长精确匹配技术术语。比如搜"FAILED_TEMP"必须命中包含这个枚举值的文档，向量检索可能因为语义稀释把这个词忽略掉。两路各取 maxCandidates 条，然后走 RRF（Reciprocal Rank Fusion）融合，k=60。RRF 只看排名不看原始分数——因为 KNN 的余弦相似度和 BM25 的分数尺度完全不同，不能直接加权。最后 BGE-Reranker 对融合结果统一打分精排，取 topK 条返回。</p>
+      <p><strong>为什么自己组装而不是用 ES 内置 Hybrid？</strong>ES 8.x 的 Hybrid 检索内置了 RRF 融合，看起来方便，但对我这个场景有三个不够：第一，Hybrid API 是一个黑盒——RRF 的 k 值、融合后返回多少条、和 KNN 的交互细节都不透明，出了问题难排查；第二，我需要外挂重排模型——BGE-Reranker ONNX 是 Java 进程内推理，不是 ES 插件，ES 内置 Hybrid 无法对接；第三，我需要按意图差异化参数——正常问答 8 选 5、故障排查 15 选 7，ES 原生 Hybrid 不支持这种灵活配置。所以"混合检索"的骨架在 ES，但融合和精排我拿了出来自己做，保证了可控性和可调试性。</p>
+      <p><strong>关于 RRF 融合 vs 简单拼接。</strong>如果两路结果直接拼接去重然后重排，问题在于——假如 KNN 返回了 8 条相关结果，BM25 只返回了 3 条，简单拼接会让 KNN 的结果在重排中占据数量优势。RRF 综合考虑两路的排名信息，被双路同时命中的结果获得更高的融合排名——这是一种软性的"共识"机制，比简单拼接更公平。</p>
+      <p><strong>关于 BGE-Reranker v2-m3 ONNX。</strong>量化版模型包在 classpath 里，LangChain4j 的 OnnxScoringModel 在 Java 进程内直接推理。不用 Python 微服务的原因：延迟（进程内推理无跨进程开销，8 条约 80ms）、运维成本（少一套部署和监控）、量级匹配（B2B 场景并发不高）。</p>
+      <div class="followup">
+        <div class="fu-label">追问：Top-5 怎么定出来的？</div>
+        <div class="fu-body">通过 RAGAS 评测的 Context Precision 指标验证——随着 K 增大，Precision 先升后降，K=5 时 F1 最优。因为 K 太小可能漏掉相关信息，K 太大又会引入噪声，消耗 LLM 的上下文窗口。TROUBLESHOOT 需要更多跨知识点的上下文，所以走 deepMode 取 top-7。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="qa danger">
+    <div class="q-label danger">🔴 几乎必问 · 第3题</div>
+    <div class="q-title">"查询改写 5 种策略，能各举实际例子吗？在哪个环节触发？"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>改写器叫 KnowEngineQueryTransformer，实现的是 LangChain4j 的 QueryTransformer 接口，挂在 ChatApplicationService.chat() 方法里——意图识别完成后、Agent 路由之前执行。改写后的 clean query 喂给下游 Agent 的 Tool 调用，保证全链路使用统一、干净的查询。</p>
+      <p>5 种策略是写在一个 Prompt 里的，一次 LLM 调用全部完成：</p>
+      <ol>
+        <li><strong>简洁改写：</strong>"我想问一下，就是那个 VNF 实例化的时候，状态变成了 FAILED 该怎么处理呢请问" → "VNF 实例化 FAILED 状态处理方式"。把口语化冗余去掉，疑问句转陈述句。</li>
+        <li><strong>抽象概念改写：</strong>"实例化之后一直卡在 INSTANTIATING 状态" → "VNF 实例化状态卡死故障排查"。把具体的状态值抽象为更基础的检索概念，这样能命中更多相关文档。</li>
+        <li><strong>错别字改写：</strong>"LCN 实例化" → "LCM 实例化"。"VNFI NSTANCE" → "VNF INSTANCE"。LLM 的 NLU 能力天然适合纠错，不需要单独的纠错模型。</li>
+        <li><strong>版本号标准化：</strong>"25B" → "V100R025C10"，"25A" → "V100R025C00"。因为文档里用的是标准版本名，用户口中的简称需归一化。</li>
+        <li><strong>上下文补全：</strong>用户上一轮问"实例化接口有哪些必填参数"，本轮只问"那个 timeout 参数呢"。改写模块拼接历史消息中的关键实体，补全为"实例化接口的 timeout 参数配置方法"。</li>
+      </ol>
+      <p>Prompt 里有 5 个示例，LLM 看到示例就知道每种策略怎么用。输出只有一行——改写后的 query，不输出思考过程。</p>
+      <p><strong>改写还有一个好处——改写结果会异步回写到数据库的 chat_message.transform_content 字段。</strong>后续做线上效果分析和 A/B 测试时，可以对比改写前后的检索命中率，量化改写对检索质量的提升。</p>
+      <div class="followup">
+        <div class="fu-label">追问：改写耗时 1-2 秒，用户会不会觉得慢？</div>
+        <div class="fu-body">这确实是一个 trade-off。目前改写加意图识别是串行的，两次 LLM 调用加起来首 token 前延迟约 2-3 秒。优化方向有几个：一是改写和意图识别合并为一次 LLM 调用——同一个 Prompt 输出改写后的 query 加意图类别；二是用更小的模型做改写，比如 Qwen3-0.5B 蒸馏版；三是高频 query 的改写结果做缓存。我当前的场景是 B2B 内部工具，用户对延迟容忍度相对高，所以优先做了功能完备性。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q4 -->
+  <div class="qa danger">
+    <div class="q-label danger">🔴 几乎必问 · 第4题</div>
+    <div class="q-title">"Plan-Execute-Critique-Replan 和 ReAct 有什么区别？"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>核心区别在于执行模型：ReAct 是串行单步——Think → Act → Observe → Think → Act → …。Plan-Execute 是先全局规划再并发执行再整体评估。</p>
+      <p>我选 Plan-Execute 不是拍脑袋的，是基于 LCM 故障排查场景的三个特征：</p>
+      <ol>
+        <li><strong>任务可分解且子任务独立。</strong>一个故障排查通常涉及查知识库、查接口文档、查告警记录、查补丁列表——这四件事之间没有依赖关系，天然可以并发。ReAct 必须串行执行，延迟是累加的。</li>
+        <li><strong>需要全局视角。</strong>故障排查不是查完一个得到一个线索再查下一个——你需要在开始之前就知道要查哪些方向。Plan 阶段让 LLM 先想清楚"这个问题可能跟哪些方面有关"，产生一个全局的子任务列表，然后并行执行。</li>
+        <li><strong>需要质量兜底。</strong>Critique 阶段让 LLM 评估检索结果是否充分，如果不充分就 Replan 补查，最多 2 轮。这比 ReAct 的"每步根据上一步结果调整"更可控——因为 ReAct 的早期决策错误会导致整个链条跑偏，而 Plan-Execute 的全局规划更容易纠偏。</li>
+      </ol>
+      <p>具体实现：Plan 阶段 LLM 把问题分解为 2-4 个子任务，每个标注 type（knowledge / api_doc / command_ref / alarm / patch）。Execute 阶段用 parallelStream 并发执行，Semaphore(3) 控制并发度——不会打爆检索服务。Critique 阶段 LLM 评估结果，不充分就 Replan，最多 2 轮。Synthesize 阶段把多轮检索结果综合生成最终回答。</p>
+      <p>还有一个设计决策：为什么 Semaphore 的并发度是 3？因为检索线程池的并发能力有限，3 个并发任务既保证了并行效率——比串行至少快 2 倍——又不会让 ES 过载。而且 LCM 排查场景的并行子任务通常就是 3-4 个，3 个并发基本全覆盖了。</p>
+      <div class="followup">
+        <div class="fu-label">追问：如果子任务有依赖关系怎么办？</div>
+        <div class="fu-body">目前的场景下子任务天然独立——查知识库、查文档、查告警互不依赖。如果未来有依赖场景，需要改成 DAG 调度——拓扑排序后分层并发，依赖关系在 Plan 阶段就声明好。但这不是当前的优化方向，因为 LCM 排查的依赖关系很少见。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q5 -->
+  <div class="qa warning">
+    <div class="q-label warning">🟡 很可能问 · 第5题</div>
+    <div class="q-title">"SSE 流式响应的取消机制是怎么实现的？"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>取消机制的核心是一个 StreamCancellationService，用一个 ConcurrentHashMap 维护每个 assistantMessageId 对应的 Sinks.One&lt;Void&gt; 取消信号。</p>
+      <p><strong>完整的取消链路是这样的：</strong>首先，在 Flux 创建之前，调用 cancellationService.register(assistantMessageId) 预注册一个 Sinks.One&lt;Void&gt;，返回 Mono&lt;Void&gt;。这是一个关键的顺序——必须先注册再创建 Flux，否则可能出现"先 cancel 后 register"的竞态——用户点击取消的请求比 register 先到达，取消信号丢失。</p>
+      <p>然后，Flux 上链式调用 takeUntilOther(cancelSignal)——这是一个 Reactor 的操作符，当 cancelSignal 发射值时，上游 Flux 被立即取消。同时，Flux.create 内部的 sink.onCancel 回调里调用 LangChain4j 流的 disposable.dispose()，确保 LLM 的 HTTP 连接被关闭，不再继续生成。</p>
+      <p>当用户点击"停止"，前端调用 POST /chat/cancel?assistantMessageId=xxx，后端从 Map 中取出 Sinks.One，调用 tryEmitEmpty() 发射信号。这个信号会让 takeUntilOther 生效，终止 Flux。doFinally 回调中会保存已生成的部分内容——如果取消前已经生成了一些文本，会在末尾追加"[已停止]"标记后写入数据库，确保用户不会丢失已有的回答。</p>
+      <p>前端感知到连接断开后，把流式累积的文本渲染出来，同时显示"已停止"状态。</p>
+      <p>这里有一个值得讲的细节：取消信号是 per-message 的，不是 per-session 的。因为同一个会话可能同时有多个请求——比如用户快速连续发了两条消息——如果取消是会话级别的，会误杀。用 messageId 维度管理，每个流独立取消。</p>
+    </div>
+  </div>
+
+  <!-- Q6 -->
+  <div class="qa warning">
+    <div class="q-label warning">🟡 很可能问 · 第6题</div>
+    <div class="q-title">"引用溯源完整链路是什么？REFERENCE 为什么缓存到最后发？"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>引用溯源的完整链路分三步：提取 → 缓存 → 发送加持久化。</p>
+      <p>检索完成后，每个 Content 对象的 metadata 里携带了 documentId、chunkId、similarityScore 等信息。ReferenceUtil.getRagReferences() 从这些 metadata 中提取字段，构造成 ChatMessage.RagReference 对象，包含文档 ID、标题、chunk ID、chunk 内容、相似度分数、检索来源和重排后分数。</p>
+      <p>然后进入缓存环节。在 LcmAgentService 的 buildStream 方法里，Tool 回调 progress 中，如果消息以 [REFERENCE]: 开头，就加入 pendingRefJsons 列表缓存起来，不立即发送。普通内容直接推给 sink。</p>
+      <p>为什么缓存到最后才发？三个原因：第一，LLM 可能多次调用 Tool——比如 TROUBLESHOOT Agent 同时查了知识库、告警、补丁三个数据源，如果每次 Tool 调完就发引用，前端会收到三批引用事件，展示逻辑复杂。缓存起来合并去重后一次发送更干净。第二，用户体验——如果先看到引用卡片再看到 AI 回答，会觉得奇怪。先给答案再给出处，更符合人的阅读心理模型。第三，引用排序——合并时可以按重排分数统一排序，确保最重要的引用排在前面。</p>
+      <p>流正常结束后，sink.complete() 之前把 pendingRefJsons 合并为一个 JSONArray 发送出去。同时，emitAndSaveReferences 方法里会调用 chatMessageService.updateRagReferences() 把引用持久化到 MySQL。为什么要持久化？因为 SSE 是瞬时的——用户刷新页面就没了。存到 MySQL 后，用户打开历史会话时可以从数据库恢复引用展示，也给未来的引用准确率评估提供数据。</p>
+    </div>
+  </div>
+
+  <!-- Q7 -->
+  <div class="qa warning">
+    <div class="q-label warning">🟡 很可能问 · 第7题</div>
+    <div class="q-title">"IK 分词器：为什么索引用 ik_max_word，查询用 ik_smart？"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>这本质是一个召回率和精度的平衡问题。</p>
+      <p><strong>ik_max_word 用在索引端</strong>，做最大粒度的切分。比如"中华人民共和国"被切成「中华｜华人｜人民｜共和国」四个 token 写进倒排索引。好处是召回率高——用户搜"华人"，虽然在语义上跟"中华人民共和国"是不同的概念，但倒排索引里有"华人"这个 token，所以能命中。代价是索引体积大，可能召回到一些噪声。</p>
+      <p><strong>ik_smart 用在查询端</strong>，做最粗粒度的切分。搜"中华人民共和国"就切成一个 token「中华人民共和国」，不会拆出一堆子词。好处是精度高——只会匹配到真正包含"中华人民共和国"的文档，不会因为"华人"命中而返回无关结果。代价是可能漏掉一些语义相关但表述不同的问题。</p>
+      <p>这个设计是 ES 索引模板在启动时通过 @PostConstruct 注册的。关键细节：模板只在新建索引时生效，已存在的索引不受影响。所以如果要让已有索引也使用 IK 分词器，需要删除索引重建并重新向量化——这就是我写的 reindexAll() 操作。</p>
+      <p>关于为什么不用 ES 默认的 standard 分词器：standard 对中文是逐字拆分，比如"生命周期管理"拆成「生｜命｜周｜期｜管｜理」。用户搜"生命周期"命中没问题，但搜"生命周期管理"也还是按字匹配，BM25 的相关性排序质量很差。IK 分词器有专门的中文词库，能把中文词作为整体进行索引和搜索。</p>
+    </div>
+  </div>
+
+  <!-- Q8 -->
+  <div class="qa warning">
+    <div class="q-label warning">🟡 很可能问 · 第8题</div>
+    <div class="q-title">"三级缓存具体缓存了什么？缓存击穿怎么处理？"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>这个缓存不是给检索结果用的——检索结果有 Caffeine 本地缓存，TTL 300 秒。我说的三级缓存是专门给 parent chunk 文本查询用的。</p>
+      <p><strong>背景</strong>：我的文档切分用的是父子分段策略。子 chunk 用于精确向量检索——粒度细，语义匹配更准。但子 chunk 通常只有 300-500 字，上下文不够完整。所以检索命中子 chunk 后，需要查它的 parent chunk（通常是完整的一个章节或段落，1000-2000 字），把完整的上下文喂给 LLM。</p>
+      <p><strong>三级缓存就是加速这个 parent chunk 查询的：</strong></p>
+      <p>第一层是本地 HashMap，请求级别的。同一个会话内，用户追问同一个文档的不同 chunk 时，parent chunk 已经在本地内存里，零延迟。</p>
+      <p>第二层是 Redis，TTL 30 秒。跨请求和跨节点共享。30 秒的选择是有讲究的——太长的话文档更新后用户读到旧版本，太短的话 Redis 命中率低。30 秒是一个平衡点：文档更新后最慢 30 秒就能读到新版本，而同一个文档被频繁访问的情况（热点文档）基本都能命中。</p>
+      <p>第三层是 MySQL，持久化兜底。Redis 过期了就从 MySQL 查——因为 parent chunk 本身就是从 MySQL 的 knowledge_segment 表读的，这一步是最终的数据源。</p>
+      <p><strong>缓存击穿的处理</strong>：热点文档的 parent chunk 过期瞬间如果大量请求同时打到 MySQL，会有压力。但我的场景有个天然的保护——文档处理完成后会主动失效对应 Redis key，所以正常情况下 Redis 里一直有数据。而且 TTL 30 秒很短，真的过期了也只是单次查 MySQL，不会出现大量并发穿透。</p>
+      <p>如果未来并发量上去了，可以加一个简单的互斥锁——Redis 过期时第一个请求去查 MySQL 并回填 Redis，其他请求自旋等待。</p>
+    </div>
+  </div>
+
+  <!-- Q9 -->
+  <div class="qa warning">
+    <div class="q-label warning">🟡 很可能问 · 第9题</div>
+    <div class="q-title">"TEXT2SQL 的 SQL 注入防护怎么做？"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>SQL 注入防护我设计了两层防御加一个白名单机制。</p>
+      <p><strong>第一层：输入侧过滤。</strong>在把用户查询发给 LLM 生成 SQL 之前，先用正则匹配 DROP、DELETE、INSERT、UPDATE、ALTER、TRUNCATE、--、/*、xp_ 等危险关键字。如果 query 里包含这些，直接拒绝，不进入 SQL 生成流程。这个过滤很保守——宁可误杀也不放过。</p>
+      <p><strong>第二层：执行侧拦截。</strong>我写了一个 SELECT-Only DataSource 代理，包装了实际的 DataSource。所有通过这个代理执行的 SQL，在 execute() 方法里先检查——如果不是 SELECT 开头，直接抛异常。同时 JDBC 连接层面设置 allowMultiQueries=false，禁止分号拼接多条语句。</p>
+      <p><strong>白名单机制：</strong>动态建表的表名和列名来自 Excel 文件名和表头，但必须通过正则 ^[a-zA-Z_][a-zA-Z0-9_]*$ 校验后才可使用。表名还要跟 table_meta 表里的记录做对比——只有在白名单里的表才能被查询。我不信任任何 LLM 生成的 SQL——在真正执行前，先用 EXPLAIN 解析语法树，验证所有表名都在白名单内，任何不在白名单内的表名出现就拒绝执行。</p>
+      <p><strong>为什么这么保守？</strong>因为 TEXT2SQL 的 SQL 是由 LLM 生成的——而 LLM 的输出是不可控的，可能会被 prompt injection 诱导生成恶意 SQL。两条防线加白名单，确保即使 LLM 输出了恶意 SQL，也无法绕过执行侧的拦截。</p>
+    </div>
+  </div>
+
+  <!-- Q10 -->
+  <div class="qa success">
+    <div class="q-label success">🟢 可能问 · 第10题</div>
+    <div class="q-title">"RAGAS 评测框架的 5 个指标，如何反哺系统优化？"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>RAGAS 评测框架我用来做离线的系统质量监控和迭代驱动。评测分两阶段：先调用系统 API 收集每个问题的回答和检索上下文，然后用 RAGAS 的 5 个指标做定量评分。</p>
+      <p>5 个指标各有侧重：Context Precision 衡量检索出来的上下文有多少是真正相关的——这个直接影响 RAG 质量，如果低说明检索召回了噪声。Context Recall 衡量所有相关的上下文有没有被检索到——如果低说明有信息遗漏，需要扩大候选集或优化索引。Answer Relevancy 衡量 LLM 回答是否切题——通过反向生成问题再跟原问题做相似度来判断，低的话说明 Prompt 没有约束好 LLM 的输出方向。Faithfulness 衡量回答是否忠于检索内容——有没有模型幻觉，通过把回答拆成命题逐条跟上下文对照来判断，这是我最关注的指标，因为在 LCM 场景下编造一个操作步骤可能造成严重后果。Answer Correctness 衡量事实正确性——需要 ground_truth 作为参照，是最难提升的指标，要求知识库本身足够完整。</p>
+      <p>迭代过程：第一轮评测算基线，发现 Faithfulness 只有 0.625，说明 LLM 在检索不足时倾向于编造。于是我加强了所有 Agent 的 System Prompt——"只基于检索内容回答，不确定就明确说不知道"。第三轮优化后 Faithfulness 提升到 0.795。第三轮还发现 API_QUERY 的 Context Precision 为 0——因为 API 文档的 chunk 切分太碎，LLM 调用的 query 总是匹配不到正确的 chunk。于是重写了 API_DOC_PROMPT，加了一句"必须先调工具检索再回答"，同时调整了检索参数，Precision 恢复正常。</p>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================== -->
+<!-- SECTION 2: AGENT / AI BAGU                                         -->
+<!-- ================================================================== -->
+<div class="section page-break" id="s2">
+  <h2>二、Agent / AI 应用八股</h2>
+
+  <div class="qa">
+    <div class="q-title">11. "@AiService 和 @Tool 注解底层怎么工作的？"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>@AiService 是 LangChain4j 的核心抽象。在编译期或启动时，框架会为标注了 @AiService 的接口生成动态代理。当调用接口方法时，代理拦截调用，提取方法参数作为 UserMessage，加上 @SystemMessage 注解的 System Prompt，再加上 ChatMemoryProvider 提供的对话历史，组装成一个 ChatRequest 发给 LLM。</p>
+      <p>@Tool 注解的方法在 Agent 构建时被框架扫描。通过反射提取方法名作为 Tool name，注解的 value 作为 description，方法参数的类型和名称作为 Tool 的 parameters schema。框架把这些信息构造成 ToolSpecification 列表，作为 ChatRequest 的 tools 字段发给 LLM。LLM 返回 tool_calls 时，框架根据 name 匹配到对应方法，通过反射调用，把返回值封装成 ToolMessage 回传给 LLM，LLM 基于完整上下文生成最终回答。</p>
+      <p>我的项目里有一个特别的设计：Tool 类不是 Spring Bean，而是每次请求时由 LcmAgentService 在 buildStream 方法里 new 出来的。为什么？因为每个请求的 progress callback 和 assistantMessageId 不同，Tool 需要持有这些请求级别的状态。如果做成 Singleton Bean，这些状态无法隔离。每次请求 new 一个 Tool 实例，通过构造参数注入请求上下文——干净、无状态泄漏、天然线程安全。</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="q-title">12. "LLM 选错了 Tool 怎么办？"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>我做了几个维度的防护。首先是缩小选择范围——意图识别前置，不同的意图绑定不同的 Tool 集合。比如 CONCEPT_QUERY 的 Agent 只注入了 LcmKnowledgeTools，LLM 唯一的选项就是 searchKnowledge。API_QUERY 只注入 LcmApiDocTools，LLM 只能选 searchApiDoc。从架构上杜绝了"LLM 选错 Tool"的可能性——不是 LLM 不会出错，而是它根本没有犯错的空间。</p>
+      <p>其次，每个 @Tool 的 description 写得非常具体。比如 searchApiDoc 的描述是"从 LCM 接口文档中检索接口定义、请求参数、响应结构和错误码，可指定版本号过滤"，LLM 看到用户问参数或错误码，自然知道调这个 Tool。</p>
+      <p>最后，即使检索返回空，LLM 的 Prompt 里有明确的指令——"工具无结果时，告知用户当前文档暂无此信息"，不会用模型自身知识编造。这些指令在 STRICT_RULE 里反复强调，确保 LLM 的兜底行为是安全的。</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="q-title">13. "Function Calling 和 ReAct 的区别？什么场景用哪个？"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>Function Calling 是单轮 Tool 调用——LLM 收到用户问题后决定调哪个函数，框架执行函数，结果回传给 LLM，LLM 生成回答。整个流程是 LLM → Tool → LLM，一轮就结束。适合任务明确、不需要多轮探索的场景。我的项目里 CONCEPT_QUERY、API_QUERY、COMMAND_QUERY 都是 FC 模式——用户问一个明确的问题，检索一次就够。</p>
+      <p>ReAct 是多轮循环——Think → Act → Observe → Think → Act → …。适合不确定性高、需要逐步探索的场景。每一步的 Act 结果会影响下一步的 Think 方向。比如"我的服务为什么突然变慢了"——第一轮查 CPU，发现正常；第二轮查内存，发现有点高；第三轮查 GC 日志……每一步根据上一步的结果调整方向。</p>
+      <p>我的 TROUBLESHOOT 没有用 ReAct，而是用了 Plan-Execute-Critique-Replan。因为 LCM 的故障排查子任务是独立的——查知识库、查告警、查补丁可以并行，不需要串行等待。Plan-Execute 的并发优势在这个场景下比 ReAct 的单步决策更有价值。如果未来遇到子任务之间有强依赖的场景，我会考虑在 Plan-Execute 的基础上引入 DAG 调度，或者回退到 ReAct。</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="q-title">14. "RAG 中 chunk 大小怎么选？你的方案是什么？"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>Chunk 太小，比如 256 tokens，语义不完整——"VNF 实例化是指……"然后被截断了，LLM 拿到这个片段无法理解完整语义。Chunk 太大，比如 2048 tokens，包含噪声——相关的只有其中两句话，但把整个章节喂给了 LLM，浪费上下文窗口还降低了信噪比。</p>
+      <p>我的方案是父子分段。子 chunk 控制在 300-500 字左右，用于精确检索——这个粒度 embedding 最敏感，语义匹配最准。检索命中子 chunk 后，通过 chunk metadata 中的 parentChunkId 反查 parent chunk——通常是完整的一个 Markdown 章节（按标题层级切分），800-1500 字。这个 parent chunk 作为上下文喂给 LLM，让 LLM 看到完整的段落而不是孤立的句子。</p>
+      <p>工具链用的是 LangChain4j 的 MarkdownHeaderParentTextSplitter，按 #、##、### 标题层级自动切分为父子段。还可以设置 overlap（默认 chunkSize 的 10%），保证跨段落的语义不丢失。</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="q-title">15. "为什么用 Elasticsearch 做向量存储，而不是 Milvus / Pinecone？"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>我的向量存储完全基于 Elasticsearch，用它的 dense_vector 字段类型 + KNN search。没有用 pgVector、Milvus 或 Pinecone。</p>
+      <p>选 ES 而不是专用向量数据库，有几个原因：</p>
+      <p>第一，<strong>ES 已经在为全文检索服务了</strong>——我的双路召回有一路是 BM25，本来就需要 ES。让 ES 同时承担向量检索，不需要额外部署和维护一个专用向量数据库。少一个存储组件就少一套部署、监控、备份、故障排查的成本。</p>
+      <p>第二，<strong>元数据和向量存在一起</strong>。检索返回的不仅是向量相似度，还有文档标题、chunk ID、URL、父 chunk 引用等元数据。ES 的文档模型让这些元数据跟向量存在同一个文档里，一次查询全部返回——不需要先查向量库拿到 ID，再查元数据库拿详情。这对延迟和代码复杂度都是利好。</p>
+      <p>第三，<strong>数据量级匹配</strong>。ES 的 dense_vector + KNN 在百万级以内性能都很好（几十毫秒），而 LCM 知识库目前约 5 万 chunk。Milvus 的分布式索引优势在千万级以上才明显。目前量级引入 Milvus 是过度设计。</p>
+      <p>第四，<strong>统一的操作接口</strong>。建索引、删索引、reindex、分词配置——全部走 ES 的 REST API，不需要学另一套查询语言。</p>
+      <p>如果未来数据量到千万级别，ES KNN 的延迟会涨。那时可以考虑 ES 做全文检索 + Milvus 做纯向量检索——两个系统各司其职。但目前没有必要。</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="q-title">16. "RAG 检索失败时怎么处理？"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>检索失败分两种情况：检索返回空，和检索返回的结果相关度太低。</p>
+      <p>首先，检索时有 MIN_SCORE 阈值过滤（当前配置是 0.3）。低于阈值的候选直接丢弃，不参与后续流程。如果阈值过滤后结果为空，Tool 返回"未检索到相关知识库内容"，LLM 的 STRICT_RULE 里明确写了这种情况下该怎么做——用自然专业的语气告知用户，而不是用 LLM 自身知识编造。比如"关于这个问题，目前暂未找到对应的文档说明。建议提供具体版本号和完整告警码，我可以帮您进一步确认"。</p>
+      <p>其次，查询改写本身就是检索失败的预防机制。用户的原始口语化表达可能匹配不到文档，但改写后的标准化 query 可以。改写相当于给了检索一个二次机会。</p>
+      <p>最后是长尾知识补充。每次检索失败都是知识库覆盖不足的信号——运营层面，可以根据失败日志补充知识库内容。</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="q-title">17. "System Prompt 怎么设计的？STRICT_RULE 里写了什么？"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>每个 Agent 有自己的 System Prompt，由角色定义加 STRICT_RULE 组成。角色定义告诉 LLM "你是谁"——比如 API_DOC_PROMPT 的开头是"你是 LCM 接口文档专家，专注于南北向接口的查询解答"。STRICT_RULE 是跨 Agent 共享的行为约束。</p>
+      <p>STRICT_RULE 是跨 Agent 共享的<strong>规则列表</strong>，包含"最高优先级"强制工具调用规则、回答规范（不能用内部术语）、Markdown 格式规范（6 条）、绝对禁止条款。注意这里跟深度推理的 SynthesisAiService 不同——SynthesisAiService 的 System Prompt 里有一个三步 CoT 工作流程（评估覆盖度→完整性→决策），但 STRICT_RULE 本身是纯规则约束，不含 CoT 步骤。</p>
+      <p>然后是行为规范：不能用"向量库""知识库""检索""参考资料"这些内部术语直接对用户说——用户不需要知道你背后在查什么。资料不足时的标准话术都给你写好了示例。</p>
+      <p>还有 Markdown 格式规范非常细致——标题 # 后必须跟空格、列表项前必须有空行、同一列表格式必须一致等等。这是因为前端用 marked.js 渲染，不合规的 Markdown 会导致渲染错乱。我在 STRICT_RULE 里写了 6 条格式要求，前端还做了 6 步 Markdown 规范化管道作为兜底——双保险。</p>
+      <p>最后是绝对禁止：不能编造技术细节——接口路径、参数名、命令格式、告警根因、操作步骤——这些都必须来自检索，不能来自 LLM 自身的记忆。因为 LCM 是电信云系统，误操作后果严重。</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="q-title">18. "多轮对话上下文管理怎么做？滑动窗口 10 条怎么定的？"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>用的是 LangChain4j 的 MessageWindowChatMemory，窗口大小 10 条消息（5 轮对话），持久化到 MySQL 的 DatabaseChatMemoryStore。</p>
+      <p>选择 10 条而不是更多，主要是考虑 LLM 上下文窗口的利用率。LCM 场景下每轮对话除了用户消息和 AI 回复，还可能包含 Tool 调用的检索结果——这些检索结果往往很长，几百到上千字。如果保留 30 轮历史，上下文的大部分空间都被旧消息占用了，留给检索结果和生成回答的空间不足。</p>
+      <p>窗口策略的缺点也很明显：早期关键信息可能被丢弃。比如用户第一轮说了版本号，第五轮追问时版本号信息已经滑出窗口了。我的缓解手段是查询改写中的 Context-aware Completion——改写 Prompt 会拼接历史消息中的关键实体（版本号、告警码、接口名等），把这些信息补全到当前 query 中。这样即使滑动窗口丢了早期消息，关键信息通过改写又回来了。</p>
+      <p>未来优化方向：将早期对话做摘要压缩——用 LLM 把前 N 轮对话总结为一个系统消息，释放窗口空间。或者关键实体持久化——把版本号、操作 ID 等结构化信息单独维护，不参与滑动窗口。</p>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================== -->
+<!-- SECTION 3: JAVA BAGU                                              -->
+<!-- ================================================================== -->
+<div class="section page-break" id="s3">
+  <h2>三、Java / 后端八股</h2>
+
+  <div class="qa">
+    <div class="q-title">19. "WebFlux 和 Spring MVC 区别？为什么选 WebFlux？"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>核心区别是编程模型：MVC 是同步阻塞，一个请求绑定一个线程，线程在等 I/O 时被阻塞；WebFlux 是异步非阻塞，基于 Reactor 的 Mono/Flux 加 Netty 事件循环，少量线程就能处理大量并发请求。</p>
+      <p>我选 WebFlux 有一个非常实际的原因：LLM 调用是典型的 I/O 密集型操作，一个请求要等远程 LLM API 5-30 秒。如果用 Spring MVC + Tomcat 线程池（默认 200 线程），200 个并发请求就把线程耗尽，后续请求排队。WebFlux 用 Netty 的事件循环——线程不阻塞等 API 返回，而是注册回调后去处理其他请求。200 个 LLM 请求只需要十几个线程就能处理。</p>
+      <p>此外，SSE 流式输出天然跟 Flux 契合。LLM 的 token 流就是一个事件流——每个 token 是一个事件——用 Flux&lt;String&gt; 表示非常自然。如果用 Servlet 的异步 IO，需要手动管理 AsyncContext、flush buffer、检查连接状态，代码复杂度高很多。WebFlux 的 Flux + takeUntilOther + doFinally 让整个流式生命周期管理非常声明式。</p>
+      <p>但 WebFlux 不是银弹。异步栈不完整导致 debug 困难，排查问题时看不出调用堆栈。如果项目是纯 CRUD，不需要 WebFlux——MVC 的同步模型更简单直接。</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="q-title">20. "boundedElastic 和 parallel 调度器的区别？"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>parallel 是固定大小的线程池，线程数等于 CPU 核数，线程永不超时，适合纯 CPU 计算任务——比如 BGE 模型的 ONNX 推理，全是矩阵计算没有 I/O。boundedElastic 是弹性线程池，核心线程是 CPU 核数的 10 倍，最大也是 10 倍，空闲线程 60 秒后回收，适合 I/O 阻塞任务——比如 ES 检索调用，阻塞等待网络响应。</p>
+      <p>我的代码里，Flux.create 里的阻塞操作——检索、LLM 调用——通过 subscribeOn(Schedulers.boundedElastic()) 指定在 boundedElastic 上执行。而 Flux 的 drain loop——把生成的 token 推给网络——通过 publishOn(Schedulers.parallel()) 指定在 parallel 上执行。这样阻塞任务不会占满 parallel 的线程，非阻塞操作也不会被 boundedElastic 的线程切换拖慢。</p>
+      <p>关键规则：永远不要在 parallel 调度器上执行阻塞操作——parallel 只有 CPU 核数那么多线程，全被阻塞了会导致整个应用的事件循环停滞。</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="q-title">21. "Flux 背压策略？你的 SSE 场景怎么处理？"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>Reactor Flux 有四种背压策略：BUFFER（默认，缓冲到内存）、DROP（丢弃积压的）、LATEST（保留最新的）、ERROR（抛异常）。</p>
+      <p>我的 SSE 场景基本不需要主动背压处理。因为 LLM token 生成速度大约 50ms 一个 token，换算成数据量就是每秒几百字节，而网络发送速度是 MB 级别。生产者（LLM）的速度远低于消费者（网络）的速度，不存在积压问题。所以我用的是默认 BUFFER 策略。</p>
+      <p>真正需要关心的是另一端——前端断开连接。用户关了浏览器标签页，TCP 连接断开，WebFlux 检测到连接关闭后，通过 sink.onCancel → disposable.dispose() 关闭 LangChain4j 的流，停止 LLM 生成。再通过 takeUntilOther(cancelSignal) 确保即使连接断开的检测有延迟，手动取消信号也能终止流。</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="q-title">22. "MyBatis-Plus LambdaUpdateWrapper 怎么防全表误更新？"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>MyBatis-Plus 有内置的保护机制：LambdaUpdateWrapper 如果没有设置任何 WHERE 条件（eq / allEq / between 等）就调用 update()，框架会抛出异常拒绝执行，不会执行无条件的全表 UPDATE。这是框架层面的安全兜底。</p>
+      <p>我的项目里 updateRagReferences 用 assistantMessageId 做条件精确匹配单条消息记录，非常安全。updateContent 同理——assistantMessageId 是主键级别的标识，update 只影响一行。</p>
+      <p>最佳实践：永远用 LambdaUpdateWrapper 的类型安全方法——.eq(Entity::getId, id)——而不是用字符串拼接 SQL。Lambda 表达式在编译期就能发现字段名错误，而字符串拼接要到运行时才知道。</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="q-title">23. "Redisson 分布式锁和看门狗机制？"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>我的项目用 Redisson 的 RLock 做文档处理阶段的并发控制。场景是：同一份文档可能被用户手动触发多次 split 或 embedAndStore，如果不加锁，两个并发操作会重复向量化，产生重复的 chunk。</p>
+      <p>加锁方式是在 split 和 embedAndStore 方法上用 @DistributeLock 注解，以 docId 为 key，waitTime=0——如果获取不到锁立即返回失败，不排队等待，提示用户"文档正在处理中"。</p>
+      <p>看门狗（WatchDog）是 Redisson 的自动续期机制。RLock 默认 leaseTime 是 30 秒，如果业务逻辑执行超过 30 秒，看门狗会每 10 秒自动续期到 30 秒。进程崩溃后看门狗停止续期，锁最多 30 秒后自动释放——不会死锁。这个机制很重要，因为文档向量化是一个长任务（大文档可能跑几分钟），手动设 leaseTime 不好估算。</p>
+      <p>关于主从切换：Redis Cluster 模式下，如果主节点宕机时锁还没同步到从节点，新主不知道这个锁，锁会丢失。我没有用到 RedLock（红锁），原因有两个：一是文档处理锁丢失的后果是重复向量化——可以接受，不是什么致命问题；二是 RedLock 需要多数节点投票，引入额外的复杂度。</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="q-title">24. "@PostConstruct 和 InitializingBean 的区别？IK 初始化为什么用前者？"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>都是 Bean 初始化完成后的回调，但有几个区别。@PostConstruct 是 JSR-250 标准注解，不依赖 Spring 接口，更解耦。InitializingBean 是 Spring 专有接口，需要 implements，跟 Spring 强耦合。执行顺序上：构造器 → @Autowired 注入 → @PostConstruct → InitializingBean.afterPropertiesSet()。</p>
+      <p>我的 ElasticsearchIkIndexInitializer 用 @PostConstruct 注册 ES 索引模板。关键设计是：如果 ES 不可用，只 log warn 不抛异常。为什么？因为 IK 分词模板是锦上添花——没有它的话 ES 默认用 standard 分词器，全文检索的质量会下降，但系统其他功能（LLM 对话、KNN 向量检索）完全不受影响。如果因为 ES 连不上就不让应用启动，那就是小题大做了。</p>
+      <p>如果一个初始化逻辑是系统运行的必要条件——比如数据库连接——那就应该抛异常阻止启动，让 K8s 自动重启。降级策略只在可选功能上使用。</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="q-title">25. "如果文档量到 10 万份、每天新增 1000 份，性能怎么保证？"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>先坦诚说：目前量级是 50 份文档、5 万 chunk，还没有达到这个规模。但架构上已经考虑了扩展性。</p>
+      <p>首先是索引分片——我已经按文档类型做了索引拆分：通用知识、接口文档、命令手册各自独立的 ES 索引。查询时按意图直接路由到对应索引，不需要跨索引搜索，候选集小很多。未来还可以按版本进一步拆分——V100R025C10 的文档和 V100R025C00 的分开索引，用户指定版本时只查对应索引。</p>
+      <p>其次是增量更新——新增文档只更新增量索引，不需要重建全量。ES 的 segment 合并可以安排在低峰期（凌晨）自动执行，避免影响线上查询。</p>
+      <p>第三是分级检索——大库场景下先做 ANN 粗筛取 Top-100，再用 BGE-Reranker 精排取 Top-5。比直接全量重排快一个数量级。目前因为数据量小，跳过了粗筛步骤。</p>
+      <p>第四是热点缓存——高频访问的文档（比如核心概念文档）的检索结果缓存在 Caffeine + Redis 中，相同 query 的检索结果 300 秒内不重复查 ES。</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="q-title">26. "从请求进来到第一个 token 返回，完整链路是什么？"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>我来描述一下完整的时序链路：</p>
+      <p>第一步，POST /chat/send 请求进入 ChatApplicationService.chat()。首先判断 related——和 LCM 无关的问题直接走普通对话，不进 RAG。</p>
+      <p>第二步，意图识别——调用 IntentRecognitionService，这是一个 LangChain4j 的 @AiService，底层发一次 LLM 调用，大约 0.5-1 秒。返回结构化的 IntentRecognitionResult，包含 intent 字段和 related 布尔值。</p>
+      <p>第三步，查询改写——new KnowEngineQueryTransformer(chatModel, assistantMessageId).rewrite(content)。这也是一次 LLM 调用，大约 1-1.5 秒。改写和意图识别是串行的——这是我架构上最大的延迟瓶颈。</p>
+      <p>第四步，路由——根据 intent 走 switch 分发到对应的 Agent 方法。比如 CONCEPT_QUERY 走 runConceptAgent，TROUBLESHOOT 走 runTroubleshootAgent。</p>
+      <p>第五步，Agent 构建——buildStream 方法里用 AiServices.builder() 构建 KnowEngineChatAiService，注入对应的 System Prompt、ChatMemoryProvider（MessageWindowChatMemory 10 条，DatabaseChatMemoryStore 持久化）、Tools 列表。</p>
+      <p>第六步，注册取消信号——cancellationService.register(assistantMessageId)，必须在 Flux.create 之前。</p>
+      <p>第七步，Flux.create 开始——LLM 生成开始，第一个 token 返回给前端。这一步大约 0.5-1 秒。从用户看到"正在输入"到看到第一个字，端到端约 2-3 秒。</p>
+      <p>第八步，LLM 可能返回 Tool Call——框架拦截 tool_calls，反射调用对应 Tool 方法。Tool 内部走检索链路（KNN + BM25 → RRF → BGE Rerank），约 150ms。多个 Tool 调用是串行的（取决于 LLM 的 Tool Call 顺序）。检索结果回传给 LLM。</p>
+      <p>第九步，LLM 基于检索结果生成最终回答——流式输出 token 给前端。</p>
+      <p>第十步，流结束——合并发送 REFERENCE 事件，保存内容到 MySQL，清理取消信号。</p>
+      <p>最大优化空间在第二步和第三步——改写和意图识别能否合并为一次 LLM 调用？一个 Prompt 同时输出改写后的 query 加意图类别，省掉一次 LLM 调用的延迟。</p>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================== -->
+<!-- SECTION 3.5: 框架底层原理（面试官深挖题）                       -->
+<!-- ================================================================== -->
+<div class="section page-break" id="s3-5">
+  <h2>三（续）、框架底层原理深度题</h2>
+
+  <div class="qa warning">
+    <div class="q-label warning">🟡 ES 底层</div>
+    <div class="q-title">27. "Elasticsearch 的倒排索引是什么原理？建索引和查询的完整过程是怎样的？"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>倒排索引是 ES 全文检索的基石。跟正排索引（文档ID→文档内容）相反，倒排索引是<strong>词项→文档列表</strong>的映射。比如"VNF 实例化失败"被 IK 分词器切成「VNF」「实例化」「失败」三个 token，倒排索引里多了三条记录。用户搜"实例化失败"，ES 拿两个词条的 posting list 做交集，BM25 算法算相关性分数。</p>
+      <p><strong>建索引过程：</strong>写入→先写 translog（WAL 防丢）→内存 buffer →默认 1 秒 refresh 成新 segment（不可变 Lucene 索引文件）→segment 打开可搜索。translog 定期 fsync，过大或 30 分钟触发 flush——segment fsync 到磁盘，清空 translog。所以 ES 是"近实时"（NRT，1 秒延迟）。<strong>查询过程：</strong>分发到相关分片→各分片在本地 segment 上倒排索引查找+算分→协调节点合并排序返回。<strong>Segment 合并：</strong>后台自动合并小 segment 为大 segment，减少文件句柄和提升搜索性能，但 I/O 密集，通常限流或在低峰期执行。</p>
+    </div>
+  </div>
+
+  <div class="qa warning">
+    <div class="q-label warning">🟡 ES 底层</div>
+    <div class="q-title">28. "ES 的 dense_vector 是怎么做向量检索的？HNSW 算法原理是什么？"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>ES 8.x 原生支持 dense_vector 类型的 ANN 搜索，底层是 HNSW（Hierarchical Navigable Small World）图算法。1536 维 embedding 存在 dense_vector 字段，similarity: cosine。索引构建时，每个向量作为节点加入图中，随机分配层级——层级越高节点越少（像跳表）。同层节点连边策略是"优先连近的，适当连远的"——近的连接保证精度，远的提供"高速公路"快速跳转。查询时从最高层随机入口开始贪婪搜索，逐层下降到第 0 层做 beam search（efSearch 控制精度/速度 trade-off）。与暴力 KNN（O(N×D)）相比，HNSW 复杂度接近 O(log N)。我的架构里只取 maxCandidates（8 或 15）条是因为后续还有 RRF 融合和 BGE 重排来最终确认相关性，不需要太多候选。</p>
+    </div>
+  </div>
+
+  <div class="qa danger">
+    <div class="q-label danger">🔴 框架底层</div>
+    <div class="q-title">29. "LangChain4j AiServices 的 ReAct 循环内部是怎么运作的？上下文怎么传递？"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>框架内部维护一个消息列表：[SystemMessage, UserMessage]。LLM 返回 tool_call 时，框架暂停流式输出，攒齐 tool_call 的完整 JSON→反射匹配 @Tool 方法→执行→返回值包装为 ToolExecutionResultMessage 追加到消息列表→重新调用 LLM。LLM 看到工具结果后可能再发起 tool_call 或开始输出文本。循环直到 LLM 返回 STOP（不再请求工具）。流式模式下最棘手的是"暂停流"——token 逐字到达，框架边接收边解析，识别到 JSON 格式 tool_call 标记时切换到解析模式，解析完整后关闭当前流请求，执行工具，发起新一轮 LLM 调用。从用户视角是连续的流，框架内部可能发起了 2-3 次独立的 LLM API 调用。</p>
+      <p>上下文传递有三层：ChatRequest 的 messages 列表（SystemMessage + 历史对话 + 多轮 tool_call/tool_result）、Tool 返回值直接嵌入 ToolExecutionResultMessage.content、ChatMemory 持久化时过滤掉中间 tool 消息只保留 UserMessage 和最终 AiMessage。</p>
+    </div>
+  </div>
+
+  <div class="qa danger">
+    <div class="q-label danger">🔴 框架底层</div>
+    <div class="q-title">30. "ReAct 多轮调用会不会导致上下文爆炸？你怎么处理的？"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>每次 tool call 追加两条消息（AiMessage+ToolExecutionResultMessage），3 轮调用就多 6 条，检索结果动辄几百上千字，上下文会快速增长。我的三层应对：①Tool 层已做截断——只取 top-5/7，每个 chunk 经过重排已是最高质量；②MessageWindow 10 条上限，工具调用密集的对话窗口消耗更快（一轮 3 个 tool 就占 8 条）；③ChatMemory 持久化时过滤掉中间 tool_call 和 tool_result，下次加载历史不带上一次的中转结果，重新检索。目前场景工具调用最多 2-3 轮，token 总量在模型上下文窗口以内。</p>
+    </div>
+  </div>
+
+  <div class="qa danger">
+    <div class="q-label danger">🔴 框架底层</div>
+    <div class="q-title">31. "Plan-Execute 内部是怎么实现的？子任务怎么分发、上下文怎么汇总？"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>深度推理链路（/chat/deep-reason）的四阶段实现：Plan——LLM 把问题拆成 2-4 个子任务，输出结构化 JSON [{id, query, type}]，每个子任务已包含检索所需的全部参数。Execute——parallelStream 并发执行，Semaphore(3) 控制并发，每个子任务根据 type 分发到对应检索器，返回 TaskResult（query+Content列表+状态），超时+重试（最多 2 次）保障完成。Critique——LLM 评估所有 TaskResult 汇总，不充分则生成新子任务 Replan，最多 2 轮硬限制。Synthesize——所有轮次结果汇总，截断到 8000 字符后流式生成。上下文传递是结构化的（TaskResult 列表），不是 ReAct 的消息追加模式——Plan-Execute 的上下文是"树形"的（Plan 是根，各 Execute 是叶子，Critique 汇总反馈），最终拍平截断喂给 LLM。</p>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================== -->
+<!-- SECTION 4: BEHAVIORAL                                              -->
+<!-- ================================================================== -->
+<div class="section page-break" id="s4">
+  <h2>四、行为 / 软技能</h2>
+
+  <div class="qa">
+    <div class="q-title">32. "这个 LCM 项目是你独立做的还是团队合作？你的角色？"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>（根据实际情况调整）如果是独立开发：这个项目是我独立从 0 到 1 做的，从技术选型、架构设计、到核心模块的编码实现都是我一个人完成。正因为如此，我对每个技术决策的上下文和每个模块的实现细节都很清楚。从检索链路的设计、Agent 的编排、SSE 流式协议的制定、到前端的 Markdown 渲染处理，全链路都经过了我的手。</p>
+      <p>这个过程的好处是我对整个系统的全貌有很深的理解，遇到问题时能快速定位到具体环节。挑战是没有人 review 代码，需要自己更严格地做测试和评测——RAGAS 评测框架就是在没有 QA 团队的情况下，我用来自动化验证系统质量的手段。</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="q-title">33. "最难的技术决策是什么？为什么选 LangChain4j 而不是 LangChain Python？"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>最难的技术决策是整个检索链路的架构选型。早期的版本用的是 LangChain4j 自带的 Hybrid 检索——KNN 加 BM25 一次性返回结果。但我发现中文场景下默认的 standard 分词器效果很差，而且 Hybrid 的融合权重是黑盒的，出了问题很难调试。所以我决定把检索链路拆开——双路独立召回、RRF 融合、BGE 自建 ONNX 重排——每一步都可控、可调试、可单独优化。</p>
+      <p>这个决策的代价是代码量增加了不少，而且 BGE ONNX 模型的加载和调试花了不少时间。但收益是显著的——检索质量明显提升，而且评测框架可以量化每一步的贡献。</p>
+      <p>关于为什么选 LangChain4j 而不是 LangChain Python。首先是技术栈一致性——整个后端是 Spring Boot + Java 生态，团队也是 Java 背景。引入 Python 微服务意味着需要维护两套部署、两套 CI/CD、两套监控。其次是 LangChain4j 的设计更克制——它的 API 设计更贴近 Java 的习惯，类型安全，编译期检查。LangChain Python 的过度抽象问题（LangChain Expression Language 等）在社区里争议很大。代价是 LangChain4j 的社区比 Python 小很多，文档不够完善，遇到问题需要自己读源码——但这恰恰帮我深入理解了框架的原理。</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="q-title">34. "有没有和业务方发生需求冲突？怎么解决的？"</div>
+    <div class="a-label">▼ 回答（STAR 框架）</div>
+    <div class="a-body">
+      <p>有一个典型的案例。业务方希望 LCM 助手"什么都能回答"——即使知识库里没有，也用 LLM 自身知识给答案。他们的逻辑是"用户问了你不能不回，不回显得产品不行"。</p>
+      <p>但我从技术上判断这是一个危险的策略——LLM 自身知识可能过时、不准确，在 LCM 这种电信运维场景下，编造一个操作步骤或参数值可能导致误操作。我没直接说"不行"，而是做了一个对比实验：选了 20 个知识库之外的问题，分别让"纯 LLM 回答"和"诚实告知无信息"两种策略输出。结果纯 LLM 回答的准确率不到 30%，其中有一条关于 timeout 参数的建议是完全错误的。</p>
+      <p>我把对比结果拿给业务方看，达成了共识：诚实告知 + 引导用户补充信息，比盲目自信地编造要好。同时推动建立知识库补录流程——凡是"未找到信息"的问题，自动记录到待补充列表，运营侧定期批量录入。</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="q-title">35. "你对小红书智能客服有什么想法？我们的系统可能有什么问题？"</div>
+    <div class="a-label">▼ 回答（双向输出）</div>
+    <div class="a-body">
+      <p>坦白说，没有看到你们的系统架构，很难准确判断具体问题。但我可以分享在 LCM 项目中遇到的几个通用挑战，这些在电商客服场景下大概率也会遇到：</p>
+      <p>第一，<strong>意图识别的长尾问题</strong>。LCM 只有 8 个意图类别，相对好控制。但电商客服的意图类别要多得多——售前咨询、订单查询、物流问题、退款、投诉、商品比较……用户问法更是千奇百怪。你们是用分类模型还是 LLM？怎么处理长尾意图？</p>
+      <p>第二，<strong>延迟与质量的 trade-off</strong>。导购场景对时延极其敏感——用户问"有没有适合油皮的粉底液"，等 3 秒才出第一个字，体验就差了。但高质量的 RAG 往往需要多轮检索和验证，延迟会上去。你们怎么平衡？有没有做预生成或缓存？</p>
+      <p>第三，<strong>引用溯源的信任问题</strong>。AI 推荐一款商品，用户凭什么相信这个推荐？是检索到了真实的好评还是 LLM 瞎编的？在 LCM 场景下我给每个回答附上引用文档和 chunk，电商场景下你们是怎么建立可信度的？有没有引用具体的商品参数或用户评价？</p>
+      <p>第四，<strong>多模态</strong>——用户经常发商品截图问"这个有优惠吗"或者"这个适合干皮吗"，你们的系统支持图片理解吗？图片里的商品识别 + 文本问题混合查询，这是一个很有意思但也很复杂的场景。</p>
+      <p>这些问题本身展示了我对智能客服领域的思考，顺便也帮面试官打开了分享空间。</p>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================== -->
+<!-- SECTION 6: JD GAP (RENAMED from Section 5)                         -->
+<!-- ================================================================== -->
+<div class="section page-break" id="s5">
+  <h2>六、高频基础八股</h2>
+
+  <div class="qa">
+    <div class="q-title">36. "你做过前端吗？React/Vue 熟悉哪个？"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>坦率说，我在前端方面不是特别深。我的项目前端是一个管理后台界面——知识上传、对话——用原生 HTML + JavaScript + CSS 做的，没有用 React 或 Vue 框架。</p>
+      <p>但我对前端在 AI 应用中的角色有比较深的理解。比如 SSE 流式消费——我写了完整的 EventSource 消费逻辑，包括严格按 SSE 规范解析多行 data 事件、处理各种事件类型（PROGRESS、REFERENCE、READY、DONE）。Markdown 渲染——加载 marked.js + DOMPurify + highlight.js，还写了 6 步 Markdown 规范化管道来纠正 LLM 输出的格式问题。停止按钮——通过 AbortController 中断 fetch，配合后端的取消机制。</p>
+      <p>我还关注前端的新趋势——比如 Vercel 的 AI SDK，它把流式消费、Tool Call 可视化、生成式 UI 这些概念封装得很好。这是我接下来想深入的方向。如果有机会加入团队，我有信心快速上手你们的前端技术栈——因为 AI 应用的前端核心挑战在于理解数据流和协议设计，这部分我已经有实战经验了。</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="q-title">37. "高并发场景下，你的系统能扛多少 QPS？怎么做压测？"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>坦诚说，我的系统是 B2B 内部工具，面向几十个技术支持工程师，并发量不高，没有做过正式的线上压测。常规运行 QPS 只有个位数。</p>
+      <p>但我清楚如果要上高并发需要做什么。首先是瓶颈分析——LLM API 调用是整个系统最大的瓶颈，不是我的服务本身。DashScope API 有 Rate Limit（QPM 限制），而且单次调用耗时 5-30 秒。所以高并发设计的核心不是线程池优化，而是 Token 级别的排队和限流——在请求超过 LLM QPM 上限时排队等待，而不是直接拒绝。</p>
+      <p>其次是 SSE 长连接的资源消耗。每个 SSE 连接占用一个 TCP 连接和一个文件描述符，虽然 WebFlux 的 Netty 用事件循环而非一线程一连接，但系统底层的文件描述符数量是有限的。高并发场景需要预估并发 SSE 连接数并做压力测试——用 JMeter 或 Gatling 模拟大量并发 SSE 客户端，监控文件描述符、内存和 GC 行为。</p>
+      <p>第三是缓存策略放大——检索结果的缓存（Caffeine + Redis）在低并发时可有可无，在高并发时是性能的关键。我可以把缓存命中率作为一个核心指标来监控和优化。</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="q-title">38. "多终端适配有经验吗？"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>直接的跨终端适配经验不多，但我的 SSE 协议设计本身就是跨端友好的。所有事件类型——PROGRESS、REFERENCE、DONE——都是纯文本 JSON，不依赖任何特定终端的特性。Web 端用 EventSource，App 端用流式 HTTP 客户端，小程序端用 wx.request 的 enableChunked 模式——只要支持 HTTP 流式消费就能接入。</p>
+      <p>引用数据也是结构化的 JSON——包含文档 ID、标题、chunk 内容、相似度分数——前端可以根据不同终端的能力做差异化渲染。Web 端渲染成悬浮卡片，移动端渲染成可折叠的脚注。</p>
+      <p>真正的挑战在于渲染层——不同终端的 Markdown 渲染能力和 CSS 支持不同。Web 端可以用 marked.js 加自定义 CSS，移动端需要用原生富文本组件解析 Markdown AST。但数据协议层是统一的，渲染差异只影响前端实现。</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="q-title">39. "你对电商/客服场景了解多少？"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>我做了面试准备。小红书是社区加电商的双重属性，用户决策路径跟传统电商不一样——用户在社区里看笔记被种草，然后在商城购买。这个场景下智能客服有几个特殊的挑战：</p>
+      <p>一是<strong>内容驱动的导购</strong>——用户不只是找商品，而是基于内容和体验做决策，客服需要能理解和关联社区内容。二是<strong>高情感密度</strong>——美妆、穿搭这些品类用户的决策很依赖感性和信任，AI 客服的语气和共情能力比传统电商更高。三是<strong>富媒体交互</strong>——大量商品截图、穿搭图片，多模态理解是刚需。</p>
+      <p>从技术角度，电商客服的 AI 链路跟我做的 LCM 有很多相似之处：意图识别、RAG 检索、Agent 编排——只是领域从电信运维变成了电商。最大的不同是规模——电商 QPS 是我的系统的好几个数量级，以及多模态需求。</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="q-title">40. "有没有做过 A/B 测试或线上实验？"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>没有做过正式的线上 A/B 测试。但我的 RAGAS 评测框架本质上是离线版的"对比实验"——通过标准化的评测集和自动化指标，对比不同配置和 Prompt 的系统表现。每次改 Prompt 或检索参数后跑全量评测，看 5 个指标的变化。</p>
+      <p>我了解 A/B 测试的基本原理——用户分流（分层采样保证实验组和对照组同质）、指标定义（核心指标如准确率、护栏指标如延迟）、显著性检验（p 值、置信区间、最小检测效应）。如果要做线上 A/B，核心挑战是 LLM 输出的评估——自动化指标（如 RAGAS）跟人工评估的相关性不一定高，需要定期做人工标注校准。这个我很有兴趣在实践中学习。</p>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================== -->
+<!-- SECTION 5: JD 关键词拆解 + JD Gap 特别预警 — 完整回答                           -->
+<!-- ================================================================== -->
+<div class="section page-break" id="s6">
+  <h2>五、JD Gap 特别预警 — 完整回答</h2>
+
+  <!-- Q36: 高并发 -->
+  <div class="qa danger">
+    <div class="q-label danger">🔴 高并发 · 新增</div>
+    <div class="q-title">41. "如果 QPS 突然涨 10 倍，你的系统哪里先扛不住？"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>坦诚说，我的系统是 B2B 内部工具，实际 QPS 只有个位数。但如果让我分析瓶颈，我会从外到内逐层排查：</p>
+      <p><strong>第一层：LLM API。</strong>DashScope 有 QPM 限制，假设每分钟允许 100 个请求——10 倍 QPS 下，LLM 调用会先触发限流。这是最外部的瓶颈，不是我的代码能解决的。解决思路：调用端做令牌桶限流，超出 QPM 的请求排队等待而非直接失败；引入多模型路由——把非核心请求路由到更便宜、QPM 更高的模型。</p>
+      <p><strong>第二层：ES 检索。</strong>每个请求触发 2 次 ES 查询（KNN + BM25），10 倍 QPS 下 ES 的搜索线程池可能被打满。ES 的 search thread pool 默认大小是 CPU 核数 × 3/2 + 1，超出后请求进队列。如果队列满了，ES 返回 429。应对：加大 ES 节点；对热点 query 的检索结果做缓存——我的 RetrievalService 已经有 Caffeine 缓存（TTL 300s），命中后完全不查 ES。</p>
+      <p><strong>第三层：BGE 重排。</strong>ONNX 进程内推理是单线程的，10 倍 QPS 下会成为计算瓶颈——每个请求排队等 GPU/CPU 推理。应对：切换为批量推理（攒一批请求一起跑 ONNX inference）；或者把重排服务化——拆成独立的 Python 微服务，多副本部署。</p>
+      <p><strong>第四层：SSE 长连接。</strong>假设 1000 个并发 SSE 连接，每个占用一个 TCP 连接和文件描述符。Netty 的事件循环用少量线程处理大量连接，线程不会先爆，但文件描述符（默认 1024-65535）可能不够。应对：调大 ulimit；引入连接数限制——超过阈值的新连接排队或拒绝。</p>
+      <p>排查顺序是 LLM API → ES → BGE → 连接数。知道瓶颈在哪，才能有针对性地优化。</p>
+    </div>
+  </div>
+
+  <!-- Q37: 限流降级 -->
+  <div class="qa warning">
+    <div class="q-label warning">🟡 系统稳定性 · 新增</div>
+    <div class="q-title">42. "LLM API 超时或挂了，你的系统怎么兜底？"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>LLM API 不可用分两种情况：超时和完全挂掉，处理方式不同。</p>
+      <p><strong>超时</strong>：DashScope API 调用设置了超时时间。如果超时，Flux 会发出 error 信号，sink.error() 把异常传播给前端——前端收到 error 事件后显示"服务暂时不可用，请稍后重试"。同时 doFinally 保存已生成的部分内容到数据库（如果有的话），避免用户打了一半的字全丢了。</p>
+      <p><strong>BGE 重排失败</strong>：代码里有 try-catch——ONNX 推理抛异常时，catch 住后 log.warn，然后降级为原始 RRF 排序返回 topK 条结果。也就是跳过了重排步骤，直接用 RRF 融合结果。这保证了即使 BGE 挂了，核心的 RAG 链路还能跑，只是排序质量下降一点。</p>
+      <p>但我诚实说，目前没有做自动熔断和自动恢复——比如连续失败 N 次后自动熔断，过一段时间后半开尝试。如果要加，Resilience4j 的 CircuitBreaker 配合 Reactor 的 transformDeferred 可以做到。这是一个改进点。</p>
+    </div>
+  </div>
+
+  <!-- Q38: 限流策略 -->
+  <div class="qa warning">
+    <div class="q-label warning">🟡 限流 · 新增</div>
+    <div class="q-title">43. "如果让你给这个系统加限流，你会怎么设计？"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>我会分三层限流：</p>
+      <p><strong>第一层：网关层全局限流。</strong>Nginx / Spring Cloud Gateway 上配令牌桶（Token Bucket），限制总体 QPS。比如每秒 100 个请求，超出就返回 429 Too Many Requests。这层保护整个服务不被冲垮。</p>
+      <p><strong>第二层：LLM API 调用限流。</strong>这是最稀缺的资源——DashScope 的 QPM 是固定的。我会在调用 LLM 之前做一个令牌桶，令牌生成速率 = QPM / 60。拿不到令牌的请求排队——用 Reactor 的 Mono.delaySubscription 延迟订阅——而不是直接拒绝。同时给用户反馈"当前咨询人数较多，请稍候"。</p>
+      <p><strong>第三层：用户级限流。</strong>防止单个用户恶意刷——同一用户（IP 或 session）在时间窗口内最多 N 个并发请求。超过就提示"您的问题正在处理中，请等待上一条回复完成"。</p>
+      <p>限流的实现方案：单机场景用 Guava RateLimiter 足够（令牌桶，内存级）；分布式场景用 Redis + Lua 脚本（滑动窗口计数）。我目前的系统没有做限流——因为内部工具不存在恶意流量——但架构上知道该怎么做。</p>
+    </div>
+  </div>
+
+  <!-- Q39: 网络 / SSE vs WebSocket -->
+  <div class="qa warning">
+    <div class="q-label warning">🟡 计算机网络 · 新增</div>
+    <div class="q-title">44. "SSE 和 WebSocket 有什么区别？你为什么选 SSE 而不是 WebSocket？"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>核心区别：SSE 是单向的——服务器→客户端，基于 HTTP 协议。WebSocket 是双向的——全双工通信，需要 HTTP 升级到 ws:// 协议。</p>
+      <p>我选 SSE 有三个原因：</p>
+      <p>第一，<strong>场景匹配</strong>。LLM 流式输出是天然的单向场景——服务器生成 token 推给客户端，客户端只需要接收。不需要双向——用户发消息走的是普通的 POST 请求，不需要在同一个连接上双向通信。WebSocket 的全双工能力在这个场景下是多余的。</p>
+      <p>第二，<strong>运维简单</strong>。SSE 走标准 HTTP 协议，不需要特殊的代理配置。WebSocket 需要代理支持 Upgrade 头，有些企业网络或 CDN 不支持 ws:// 协议。而且 SSE 自动重连——EventSource 浏览器 API 在连接断开后会自动重连，不需要手写重连逻辑。</p>
+      <p>第三，<strong>WebFlux 原生支持</strong>。Flux&lt;String&gt; 作为响应体本身就是 SSE——不需要手动管理 WebSocket Session。</p>
+      <p>关于长连接这个 JD 关键词——SSE 本质上就是长连接：TCP 连接建立后持续保持，服务器持续推送数据。从"流式响应"和"长连接交互"这两个 JD 要求来看，SSE 是比 WebSocket 更合适的选择。</p>
+    </div>
+  </div>
+
+  <!-- Q40: 全链路时延优化 -->
+  <div class="qa warning">
+    <div class="q-label warning">🟡 性能优化 · 新增</div>
+    <div class="q-title">45. "用户感觉回答太慢，你会从哪些环节优化？"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>我会按端到端链路逐段分析延迟构成：</p>
+      <p><strong>首 token 前延迟（约 2-3 秒）：</strong>这是用户感知最强的阶段——发了消息后盯着屏幕等。我的系统首 token 前有两段串行 LLM 调用——查询改写（1-1.5s）+ 意图识别（0.5-1s）。最大的优化机会是把这两次调用合并为一次——一个 Prompt 同时输出改写后的 query 和意图类别。理论上可以省掉一半的延迟。</p>
+      <p><strong>检索延迟（约 150ms）：</strong>KNN + BM25 双路检索、RRF 融合、BGE 重排。优化方向：对高频 query 做检索结果缓存（已有 Caffeine，TTL 300s）——命中缓存时完全不查 ES，延迟降到 5ms 以下。</p>
+      <p><strong>回答生成延迟（5-30 秒）：</strong>这是最长的阶段，但用户感知反而没那么强——因为已经在逐 token 输出内容了，不会觉得"系统卡住了"。优化方向：用小模型做简单回答——意图识别出是简单概念查询（如"MAE-GVNFM 是什么"），用小模型直接回答，不经过完整的 RAG 链路。只有复杂问题走大模型。</p>
+      <p><strong>网络延迟：</strong>SSE 流本身没有额外开销，第一个 token 从服务器到浏览器的网络 RTT 通常 < 50ms。</p>
+    </div>
+  </div>
+
+  <!-- Q41: 前端渲染性能 -->
+  <div class="qa warning">
+    <div class="q-label warning">🟡 前端 · 新增</div>
+    <div class="q-title">46. "Markdown 渲染在前端是怎么做的？如果 LLM 吐了一大段不规范的 Markdown 怎么处理？"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>前端渲染分三条防线。</p>
+      <p><strong>第一道防线在服务端——Prompt 里写了严格的 Markdown 格式规范。</strong>STRICT_RULE 里 6 条规则：标题 # 后必须跟空格、列表项前必须有空行、同一列表格式必须一致等等。这从源头减少了格式问题的发生概率。</p>
+      <p><strong>第二道防线在前端——6 步 Markdown 规范化管道。</strong>在 marked.parse() 之前，用正则对非代码块区域做预处理：补标题标记符后缺失的空格（###标题 → ### 标题）、补列表项后缺失的空格（*参数 → * 参数）、标题前补空行防止被误解析为行内文本、列表前补空行确保独立成段。代码块区域（```包裹的内容）跳过所有规则，不篡改代码。</p>
+      <p><strong>第三道防线——安全过滤。</strong>marked.js 渲染后的 HTML 经过 DOMPurify 清洗，去掉 XSS 攻击向量。只保留合法的标签和属性（如链接的 target 属性保留，其他去掉）。</p>
+      <p>这套三防线策略非常稳定——前端极少出现渲染错乱。即使 LLM 偶尔输出不规范的 Markdown，规范化管道也能自动修复 95% 的问题。</p>
+    </div>
+  </div>
+
+  <!-- Q42: 设计模式 -->
+  <div class="qa">
+    <div class="q-title">47. "你项目里用了哪些设计模式？能各举一个例子吗？"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>我能说出五个，其中工厂模式和回调/观察者模式是我简历上明确写的：</p>
+      <p><strong>工厂模式——切片策略。</strong>文档上传后需要根据文件类型选择切片策略——Markdown 按标题层级切、纯文本按固定长度切、带正则匹配的按正则切。我写了一个 SplitterFactory，根据 SplitType 枚举（TITLE / SMART / LENGTH / REGEX / SEPARATOR）创建对应的 Splitter 实例。调用方只需要传一个枚举值，不需要知道每种 Splitter 的构造细节。这符合工厂模式的核心——将对象创建逻辑封装起来，调用方面向接口编程。</p>
+      <p><strong>观察者/回调模式——进度通知。</strong>检索链路中每个环节——文档检索、接口查询、命令查询——都需要向 SSE 流推送进度（如"正在检索知识库…"）。我没有让每个 Tool 类自己去操作 SSE sink，而是通过构造参数注入一个 Consumer&lt;String&gt; progressCallback。Tool 内部只需要调用 callback.accept("[PROGRESS]:...") 即可。这本质上是回调模式（Callback Pattern）——将进度通知这个横切关注点通过函数参数注入，Tool 只负责调用回调，不关心消息发到哪里。简历里写的"为各检索环节注入进度回调"指的就是这个设计。</p>
+      <p><strong>模板方法模式——LcmBaseTools。</strong>LcmBaseTools 是抽象基类，定义了 retrieveAndRerank() 和 emitAndSaveReferences() 两个通用方法。三个子类——LcmKnowledgeTools、LcmApiDocTools、LcmCommandTools——继承基类后只需要声明自己的索引名和 @Tool 注解方法，检索和引用逻辑全部复用基类。基类定义算法骨架，子类填充差异化细节。</p>
+      <p><strong>单例模式——BgeScoringModel。</strong>BGE-Reranker 的 ONNX 模型加载开销很大（几十 MB 的模型文件 + 初始化），必须全局只加载一次。用了双重检查锁——volatile 保证多线程可见性，synchronized 保证只初始化一次。注意还处理了 JAR 包内资源解压到临时文件的边界情况。</p>
+      <p><strong>策略模式——Agent 按意图路由。</strong>ChatApplicationService 里的 switch(intent) 本质是策略模式——根据意图选择不同的执行策略（runConceptAgent / runApiDocAgent / runTroubleshootAgent 等）。每个 Agent 有不同的 System Prompt 和 Tool 组合，但对外的调用接口完全一致。</p>
+    </div>
+  </div>
+
+  <!-- Q43: 数据结构 -->
+  <div class="qa">
+    <div class="q-title">48. "你项目里用到了哪些数据结构？有没有遇到过数据结构选型不当导致的性能问题？"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>检索链路里几个关键数据结构的选择：</p>
+      <p><strong>LinkedHashMap 用于 RRF 融合。</strong>RRF 需要对两路检索结果按文本去重并累加排名分数，最后按分数排序。LinkedHashMap 保证插入顺序——先去重的结果保持首次出现的顺序，这对后续的排序稳定性很重要。如果用普通 HashMap，顺序不可预测。</p>
+      <p><strong>ConcurrentHashMap 用于取消信号管理。</strong>StreamCancellationService 用 ConcurrentHashMap 存 assistantMessageId → Sinks.One 的映射。选 ConcurrentHashMap 而不是 HashMap + synchronized——因为 register（写入）和 cancel（读取+删除）可能并发发生在不同线程上（用户请求线程和取消请求线程）。ConcurrentHashMap 的分段锁保证了读写并发安全。</p>
+      <p><strong>ArrayList 用于 pendingRefJsons 缓存。</strong>在 Flux.create 内部收集 [REFERENCE] 事件用 ArrayList，因为只有单个线程在操作（Flux 的 drain loop 是单线程的），不需要线程安全。如果用 CopyOnWriteArrayList 就过度设计了。</p>
+      <p>目前量级下没有遇到过数据结构选型导致的性能问题。但我可以举一个潜在的——如果知识库到百万级，RRF 融合时双路各 100 条结果（总共 200 个元素）在 LinkedHashMap 里做 merge 操作，复杂度 O(N)，完全可以接受。真正的问题是 BGE 重排——对 200 个 segment 逐一跑 ONNX 推理，延迟会从 80ms 涨到近 1 秒。这就是为什么大库场景需要先 ANN 粗筛到 50-100 条再做精排。</p>
+    </div>
+  </div>
+
+  <!-- Q44: 操作系统 -->
+  <div class="qa">
+    <div class="q-title">49. "WebFlux 用 Netty 做事件循环，底层是 IO 多路复用。能讲讲 epoll 和 Java NIO 的关系吗？"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>这个问题本质上在问 Reactor 模型的底层原理。Netty 的事件循环就是 Reactor 模式——一个 EventLoop 线程通过 Selector（底层是 Linux epoll）监听多个 Channel 的 I/O 事件，哪个 Channel 就绪了就处理哪个，一个线程管理成千上万个连接。</p>
+      <p>跟传统的 BIO（一个连接一个线程）对比：BIO 下，200 个 SSE 连接就需要 200 个线程，每个线程阻塞在 read() 上等数据。200 个线程的上下文切换开销很大，而且大部分时间线程都在空等。Netty 下，1 个 EventLoop 线程就可以管理全部 200 个连接——线程不阻塞，Selector 告诉它哪些连接有数据可读才去处理。</p>
+      <p>但这里有一个关键限制——EventLoop 线程不能做阻塞操作。如果我在 EventLoop 线程里执行了一个阻塞的数据库查询，整个 EventLoop 上的所有连接都会被阻塞。这就是为什么我的 Flux 用了 subscribeOn(boundedElastic)——把阻塞的检索操作调度到专门的弹性线程池，EventLoop 只负责非阻塞的网络 I/O。</p>
+      <p>具体到 Java NIO API：Selector.open() 创建 epoll 实例，SocketChannel.register(selector, SelectionKey.OP_READ) 把连接注册到 epoll，selector.select() 阻塞等待事件——底层就是 epoll_wait 系统调用。Netty 封装了这些细节，但原理是一样的。</p>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================== -->
+<!-- SECTION 7: 字节LBS面试真题                                        -->
+<!-- ================================================================== -->
+<div class="section page-break" id="s7">
+  <h2>七、字节LBS面试真题 <span style="font-size:14px;color:#94a3b8;font-weight:400">— Agent架构深度 + 基础设施</span></h2>
+
+  <!-- Part A: ReAct 深度 -->
+  <h3 style="color:#8b5cf6;margin:20px 0 12px">Part A — ReAct 架构深度</h3>
+
+  <div class="qa danger">
+    <div class="q-label danger">🔴 真题</div>
+    <div class="q-title">50. "讲解 ReAct 架构如何完成多轮规划与执行"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>ReAct 不是"先规划再执行"，而是"边想边做"。每一轮是 Think → Act → Observe 三个步骤的循环。Think——LLM 分析当前状态，决定下一步做什么。Act——执行一个具体的动作（调 Tool 或输出回答）。Observe——获取动作结果，喂入下一轮 Think。</p>
+      <p>在我的 LCM 项目里，LangChain4j AiServices 内置了这个循环。LLM 收到用户问题后，第一轮 Think 判断"这是概念问题，先查知识库"→ Act 调用 searchKnowledge → Observe 拿到检索结果 → 第二轮 Think 判断"结果是否够了？好像还需要接口文档"→ Act 调用 searchApiDoc → Observe 拿到第二份结果 → 第三轮 Think 判断"信息够了，可以回答了"→ Act 输出最终文本。整个流程框架自动管理，我只需要定义好 Tool 和 Prompt。</p>
+      <p>关键机制：每一轮 LLM 收到的消息列表都在增长——[System, User, Ai(tool_call1), ToolResult1, Ai(tool_call2), ToolResult2, ...]。LLM 能看到之前所有的思考和工具结果，上下文在循环中持续累积。</p>
+    </div>
+  </div>
+
+  <div class="qa danger">
+    <div class="q-label danger">🔴 真题</div>
+    <div class="q-title">51. "ReAct 架构中，Agent 靠什么机制判断停止执行？工程上如何界定单轮结束？"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>停止判断分两个层面——框架层面和 LLM 层面。框架层面，LangChain4j 检测 LLM 返回的 finishReason：如果是 STOP，框架停止循环；如果是 TOOL_CALL，框架执行工具后继续循环。工程上设置硬上限——最大迭代次数（如最多 10 轮），防止死循环。LLM 层面，Prompt 里明确要求"如果信息足够，直接回答"。</p>
+      <p>单轮结束的标志——一次 LLM 调用返回了一个完整的决策（要么是 tool_call 要么是 final_answer），这一轮就结束了。LangChain4j 流式模式下，框架会等待 tool_call 的 JSON 解析完整后才执行，不是收到一个 token 就执行。</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="q-title">52. "了解过哪些 Agent 架构模式？"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>Agent 架构指的是 AI Agent 系统的设计模式，不是一个模型或框架，而是"LLM 如何与工具、记忆、规划能力组合"的组织方式。主流有五种：</p>
+      <p><strong>ReAct</strong>——Think → Act → Observe 循环。每轮 LLM 思考后执行一个动作，观察结果，再思考下一步。适合不确定性高、需要逐步探索的场景。我的 LCM 普通对话用的就是这个（LangChain4j AiServices 内置）。</p>
+      <p><strong>Plan-Execute</strong>——先全局规划再并发执行。Plan 阶段 LLM 把任务拆成子任务列表，Execute 阶段并行执行，结果汇总后生成回答。适合子任务独立、可并发的场景。我的深度推理（/chat/deep-reason）用的就是这个，Semaphore(3) 控制并发，最多 2 轮 Replan。</p>
+      <p><strong>Reflexion</strong>——在 Agent 外部加一个反思循环。每次执行完成后，一个独立的"评价者"LLM 评估输出质量，识别错误和不足，生成改进建议反馈给 Agent 重试。适合需要高质量输出、允许重试的场景（如代码生成、数学推理）。我的项目里没用在线 Reflexion，但 RAGAS 评测框架本质上是离线版的反思——评测检索和回答质量后反哺 Prompt 优化。</p>
+      <p><strong>Multi-Agent</strong>——多个 Agent 协作，每个有独立的 Prompt、工具和记忆。可以按角色分工（如一个查知识库、一个查代码、一个做综合），也可以按层级组织（主 Agent 调度子 Agent）。优势是专业化和可扩展，劣势是协调开销和延迟。我的 LCM 项目是轻量 Multi-Agent——8 种意图各自有专属 Prompt（PROMPT_MAP），但共享同一套 Tool。</p>
+      <p><strong>Workflow / Orchestration</strong>——预定义流程图式的 Agent 编排。不像 ReAct 让 LLM 自主决策每一步，而是事先定义好执行路径——先做 A，再做 B，然后根据条件分支到 C 或 D。适合业务流程固定、步骤明确的场景（如文档处理流水线：上传→解析→切片→向量化）。我的项目里文档入库链路就是 Workflow 模式——状态机驱动（UPLOADED→CONVERTED→CHUNKED→VECTOR_STORED），不是 LLM 自主决策的。</p>
+      <p>这五种不是互斥的——实际系统往往是组合使用。我的 LCM 项目就同时用了 ReAct（普通对话）、Plan-Execute（深度推理）、Multi-Agent（多意图 Prompt）、Workflow（文档入库）四种模式。</p>
+    </div>
+  </div>
+
+  <div class="qa danger">
+    <div class="q-label danger">🔴 真题</div>
+    <div class="q-title">53. "如何解决模型只回复不执行操作的'打嘴炮'问题？"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>三道防线。第一道：Prompt 强制约束——STRICT_RULE 开头"最高优先级：回答任何技术问题之前，必须先调用工具检索。即使模型自身知识知道答案，也必须从工具返回的资料中引用。"把 Faithfulness 从 0.625 提升到 0.795。第二道：分场景例外——"只有纯闲聊类问题可以不调工具"，LLM 知道明确边界。第三道：监控兜底——如果答案里没有工具调用痕迹，发告警日志，针对性优化 Prompt。业界还有更硬的手段——输出解析层检测到没有 tool_call 标记就拒绝并重新请求 LLM，但会增加延迟。</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="q-title">54. "引入子 Agent 做校验可能出现无限循环，除了该思路还有其他解决办法吗？"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>有四种替代方案，各有适用场景：</p>
+      <p><strong>规则校验</strong>——用确定性规则代替 LLM 做质量把关。比如检查检索结果是否为空（空就直接拒答）、相似度分数是否低于 MIN_SCORE（0.3）、回答字数是否过少、是否包含关键实体（版本号、接口名等）。好处是零延迟、零额外 token 消耗、不会无限循环；缺点是覆盖面有限——只能检查"格式对"但判断不了"内容对"。</p>
+      <p><strong>投票机制（Majority Voting）</strong>——同一个问题发给 3-5 个 Agent 独立回答（可以是用不同 Prompt 的同一个 LLM，也可以是不同模型），取多数一致的结果。如果所有答案都不同，取置信度最高的。比互相校验开销大（4-5 倍 LLM 调用），但天然无循环，且能通过多样性提升准确率。Manning 的 Self-Consistency 论文验证了这个思路的有效性。</p>
+      <p><strong>硬限制轮次 + 渐进式阈值</strong>——校验最多 2 轮，且每轮提高通过门槛（第一轮 60 分就过，第二轮要 80 分）。超过轮次接受当前最佳结果。简单粗暴但有效，适合对延迟敏感的场景。</p>
+      <p><strong>外部监督器（Offline Judge）</strong>——一个独立的评估 LLM 做一次性质量评分，不参与 Agent 循环。我的 RAGAS 评测框架就是这个思路的离线版——对检索和回答做 5 维评分（Precision/Recall/Relevancy/Faithfulness/Correctness），反馈给 Prompt 优化，但不阻塞线上请求。在线版就是每次 Agent 完成后再调一次监督器做抽查——不形成循环依赖，延迟可控。</p>
+    </div>
+  </div>
+
+  <!-- Part B: Plan-Execute 深度 -->
+  <h3 style="color:#10b981;margin:20px 0 12px">Part B — Plan-Execute 架构深度</h3>
+
+  <div class="qa danger">
+    <div class="q-label danger">🔴 真题</div>
+    <div class="q-title">55. "讲解 Plan and Execute 架构的实现逻辑"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>我的深度推理链路（/chat/deep-reason）用的就是这个架构，入口先做意图识别——concept_query 和 other 这种简单问题直接降级到普通对话，只有复杂意图（troubleshoot 等）才走 Plan-Execute，避免浪费开销。</p>
+      <p><strong>Plan 阶段：</strong>LLM 收到用户问题，输出结构化 JSON 子任务列表 [{id, query, type}, ...]，每个子任务标注 type（knowledge/api_doc/command_ref/alarm/patch）和具体 query。这里有关键设计——输出用 JsonUtil.fixJson() 做 7 步容错修复，处理 LLM 偶尔输出不合规 JSON 的情况，修复失败则回退到单轮检索。子任务数硬上限 4，防止 LLM 拆得太碎。</p>
+      <p><strong>Execute 阶段：</strong>parallelStream 并发执行，Semaphore(3) 控制并发度。为什么是 3？检索线程池有限，3 个并发任务比串行快 2-3 倍，又不至于打爆 ES，而且排查场景的并行子任务通常 3-4 个，3 并发基本全覆盖。每个子任务根据 type 路由到对应检索器——knowledge→ES KNN（know-engine-vector）、api_doc→lcm-api-doc 索引、alarm/patch→TEXT2SQL。每个子任务返回 TaskResult（query+Content列表+状态），失败自动重试（最多 2 次，退避 1000ms）。</p>
+      <p><strong>Critique 阶段：</strong>LLM 收到"原始问题 + 子任务列表 + 各子任务检索结果摘要"，评估信息是否充分。不充分就生成新的补充子任务（Replan，最多 2 轮）。Replan 的子任务数上限更低（2 个 vs Plan 的 4 个），防止无限扩张。</p>
+      <p><strong>Synthesize 阶段：</strong>所有轮次的 TaskResult 汇总，按 maxContextChars（8000 字符）截断后，交给 SynthesisAiService 流式生成最终回答。选择依据——普通对话走 AiServices ReAct（灵活但串行），深度推理走 Plan-Execute（全局规划+并发），简单问题不进 Plan-Execute 省开销。</p>
+    </div>
+  </div>
+
+  <div class="qa danger">
+    <div class="q-label danger">🔴 真题</div>
+    <div class="q-title">56. "Plan 阶段如何过渡到 Execute 阶段？如何保障每个规划步骤都完成？"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>Plan 输出结构化 JSON 子任务列表 [{id, query, type}, ...]，过渡到 Execute 的关键是每个子任务已经是"可直接执行"的——包含检索文本和路由类型，不需要二次解析。Execute 用 CompletableFuture + parallelStream 并发执行，不是显式线程池，因为子任务数是动态的（2-4 个），parallelStream 的 ForkJoinPool 足够且代码更简洁。</p>
+      <p>保障每个步骤完成的机制有三层：①每个 Future 设置超时（taskRetryBackoffMs=1000ms）+ 重试（最多 2 次），失败自动重试而非直接放弃；②Semaphore(3) 限流——并发度来源于实际经验，排查场景的并行子任务通常 3-4 个，3 并发同时保证效率和 ES 稳定性；③所有 Future 通过 join() 等待——任何一个子任务未完成（或重试耗尽），Execute 阶段都不结束。极端情况——如果某个子任务重试 2 次仍然超时，该 TaskResult 标记为失败状态，携带空结果进入 Critique，由 Critique LLM 决定是否需要 Replan 换个角度重试。</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="q-title">57. "Plan and Execute 架构如何判断执行结束？"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>三级判断机制：</p>
+      <p><strong>第一级——Execute 完成判断：</strong>所有子任务的 CompletableFuture 全部完成（成功获取结果 / 重试耗尽标记失败）。每个 Future 都设了超时（1000ms）和重试（最多 2 次），join() 等待全部结束后才进入 Critique。</p>
+      <p><strong>第二级——Critique 评估判断：</strong>LLM 拿到"原始问题 + 子任务列表 + 各子任务检索结果摘要"，评估信息是否充分。充分的标准是 Prompt 中的指令——"检索结果是否直接覆盖了用户问题的核心方面？关键信息（版本、参数、步骤等）是否齐全？"如果 LLM 判断不充分，生成新的补充子任务（Replan，最多 2 个），回到 Execute。如果 Critique 本身 LLM 调用失败——降级策略是接受当前结果，直接进入 Synthesize，不阻塞整体流程。</p>
+      <p><strong>第三级——硬上限兜底：</strong>Replan 最多 2 轮，超过后无论 LLM 如何判断都强制进入 Synthesize。这 2 轮是配置参数（maxIterations=2），可通过 application.yml 调整。如果某个子任务重试耗尽、Critique 降级接受空结果，最终 Synthesize 拿到的是"有缺口的信息"，Prompt 里会明确告知 LLM 哪些方向结果不足，让 LLM 在回答中诚实说明而非编造。</p>
+      <p>整体逻辑：软判断给 LLM 自主决策空间，硬上限保证系统不会无限循环，降级策略保证异常链路不阻塞。</p>
+    </div>
+  </div>
+
+  <!-- Part C: 多Agent + RAG -->
+  <h3 style="color:#f59e0b;margin:20px 0 12px">Part C — 多Agent 架构 + RAG 细节</h3>
+
+  <div class="qa">
+    <div class="q-title">58. "多Agent架构相较于单Agent架构的优势和劣势"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>优势：<strong>专业化</strong>——每个 Agent 专注一个领域，Prompt 和 Tool 可深度优化。<strong>可扩展</strong>——新增能力就新增 Agent。<strong>鲁棒性</strong>——一个 Agent 挂了不影响其他。劣势：<strong>协调开销</strong>——多了调度层，消息传递有损耗。<strong>延迟</strong>——多个 Agent 串行调用比单 Agent 慢。我的 LCM 项目是轻量多 Agent——8 种意图各自有专属 Prompt，但共享同一套 Tool 和入口，通过 Prompt 差异化实现专业化，未做完全解耦和独立调度。</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="q-title">59. "多Agent架构下如何减少子Agent上报信息时上下文缺失的问题？"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>子 Agent 只上报结论容易丢失中间推理步骤。缓解方案：<strong>结构化上报协议</strong>——不只返回结论，还带检索来源、置信度、关键中间步骤。<strong>关键实体持久化</strong>——版本号、告警码等单独标注，主 Agent 按实体对齐去重。<strong>上下文预算分配</strong>——每个子 Agent 结果固定 token 预算（如 500 token），超出做摘要压缩。我的 Plan-Execute 的 TaskResult 就有类似设计——query + content + status 结构化传递，不是自由文本。</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="q-title">60. "介绍 RAG 的具体实现方案"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>我的 RAG 方案覆盖了入库、索引、检索、后处理四个环节，每个环节有明确的设计权衡：</p>
+      <p><strong>入库环节：</strong>文件通过 MinIO 存储，PDF/Word 走 MinerU 解析为 Markdown（比直接提取文本保留更多结构信息），Markdown 按标题层级父子切片（MarkdownHeaderParentTextSplitter），父段保留完整章节（800-1500 字），子段 300-500 字用于精确检索。选父子切片而不是滑动窗口——因为滑动窗口机械切割会破坏语义完整性，父子切片按文档结构切，检索命中子段后返回父段完整上下文。</p>
+      <p><strong>索引环节：</strong>子段用 text-embedding-v4（1536 维）向量化写入 ES dense_vector，KNN 索引类型，cosine 相似度。ES 同时承担全文检索——IK 分词器（索引用 ik_max_word 最大粒度提升召回，查询用 ik_smart 粗粒度提升精度），BM25 算法算分。为什么选 ES 而不是专用向量数据库？因为 ES 同时做全文和向量检索，一次查询跑双路，省掉跨库调用，且元数据（文档标题、chunk ID、URL）和向量存在一起，一次返回。</p>
+      <p><strong>检索环节：</strong>双路独立召回——KNN 向量检索捕捉语义相似（"怎么扩容"命中"Scale Out 指南"），BM25 全文检索捕捉关键词精确匹配（"FAILED_TEMP"命中枚举值文档）。各取 maxCandidates（8 或 15）条→RRF 排名融合（k=60，只看排名不看原始分数，让两路结果公平竞争）→BGE-Reranker ONNX 进程内推理精排取 topK（5 或 7）。BGE 选 ONNX 部署的原因：免 Python 微服务（省跨进程延迟和运维成本），进程内推理单次 8 条约 80ms。</p>
+      <p><strong>后处理环节：</strong>检索命中子段后通过 parent chunk 做上下文扩展（本地 HashMap→Redis 30s TTL→MySQL 三级缓存加速），MIN_SCORE=0.3 过滤低质结果，ReferenceUtil 提取 documentId/chunkId/score/rerankScore 完整元数据供前端溯源和 MySQL 持久化。检索结果 Caffeine 缓存 TTL 300s，相同 query+index+参数命中后免查 ES。按意图差异化——正常问答 maxCandidates=8 topK=5，深度推理 TROUBLESHOOT 走 maxCandidates=15 topK=7。</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="q-title">61. "文本分块采用滑动窗口方式，出现分句缺失主语的问题如何解决？"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>根本方案是<strong>父子分段</strong>——不用滑动窗口，而是基于 Markdown 标题层级做语义切割。子 chunk 300-500 字用于精确检索，检索命中后返回 parent chunk（完整章节 800-1500 字），LLM 看到完整上下文。如果必须用滑动窗口：设置 overlap（相邻窗口重叠 10-20%），或做 NLP 检查——首句以动词开头（缺主语）时向前扩展直到找到主语。但这些都是补丁，不如父子分段根本。</p>
+    </div>
+  </div>
+
+  <!-- Part D: 基础设施 -->
+  <h3 style="color:#64748b;margin:20px 0 12px">Part D — 基础设施（PGVector / RPC / 微服务 / MQ / Redis）</h3>
+
+  <div class="qa">
+    <div class="q-title">62. "是否了解 PGVector 向量数据库的向量索引原理？"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>虽然 LCM 项目主力是 ES dense_vector，但简历写了 PGVector。PGVector 是 PostgreSQL 向量扩展，支持两种 ANN 索引：IVFFlat——K-means 聚类后只在相关聚类内暴力搜索，索引构建快，lists 参数控制精度/速度 trade-off；HNSW——分层可导航小世界图，查询精度和速度都优于 IVFFlat，但构建慢、内存占用多。我的项目没用 PGVector 做主力是因为 ES 同时承担全文检索和向量检索，一次查询同时跑 KNN + BM25，省掉跨库调用开销。</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="q-title">63. "了解 Redis、MQ 等常见中间件吗？介绍相关使用场景"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>Redis 在我的项目里三个场景：Redisson RLock 分布式锁（WatchDog 自动续期）、parent chunk 二级缓存（TTL 30s）、Caffeine 的跨节点补充。MQ 目前没直接使用，但典型 AI 应用场景——异步文档处理：上传后发消息到 MQ，消费者异步做 MinerU 解析和向量化，用户不需同步等待。通用场景：解耦、削峰、异步——电商下单后发短信、日志收集等。</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="q-title">64. "简述客户端向服务端发起 RPC 请求的完整流程"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>RPC 核心是让远程调用像本地调用。流程：客户端调用代理对象（Stub）→ 序列化方法名+参数（JSON/Protobuf/Hessian）→ Netty 通过 TCP 长连接发送 → 服务端反序列化 → 反射调用实现类 → 返回值序列化返回 → 客户端反序列化为 Java 对象。注册中心（Nacos/Zookeeper）负责服务发现，负载均衡决定选哪个实例。我的项目是单体，服务间用 HTTP+JSON，本质也是 RPC。如果拆微服务，倾向 gRPC——Protobuf 序列化比 JSON 小 5-10 倍，支持 bidirectional streaming，适合 LLM 流式场景。</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="q-title">65. "了解微服务的服务注册过程吗？"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>服务启动时向注册中心（Nacos/Eureka）发送注册请求（服务名+IP+端口+健康检查URL）。每 5-10 秒发心跳续约，连续几次收不到心跳（如 30 秒）标记不健康或剔除。客户端订阅服务名，拿到实例列表缓存本地，实例变更时注册中心推送通知。Spring Cloud 里 Nacos 是国内主流选择，集成服务注册+配置中心+DNS。</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="q-title">66. "服务宕机后，微服务架构如何发现节点离线？如何缩短异常影响时间？"</div>
+    <div class="a-label">▼ 完整回答脚本</div>
+    <div class="a-body">
+      <p>发现离线：主动健康检查（注册中心定期 HTTP/TCP 探测）+ 被动心跳检测（实例定期续约，超时未收到心跳剔除）。缩短影响：降低心跳间隔（如 30s→10s）；客户端快速失败——调用失败后立即从本地缓存移除该实例+异步刷新；熔断（Hystrix/Sentinel）——连续失败 N 次后短时间内不再调用；多副本部署——每个服务至少 2-3 实例，挂了自动切；客户端重试——失败后自动换实例（需幂等）。组合拳：熔断+多副本+客户端重试，异常感知从 30 秒级降到秒级。</p>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 8: STRATEGY                                                -->
+<!-- ================================================================== -->
+<div class="section" id="s8">
+  <h2>八、面试策略与话术速查</h2>
+
+  <div class="tips">
+    <h4>🎯 核心原则</h4>
+    <ul>
+      <li><strong>从架构图切入，不要报菜名。</strong>被问"用了什么技术"时，直接说"我画一下完整的数据流"——改写→意图识别→路由→Agent→Tool→双路召回→RRF→BGE重排→引用溯源→SSE流式输出。一条线串起来，展示全局把控。</li>
+      <li><strong>数据是最好的武器。</strong>78%→96%、5 种改写策略、8 路意图、5 项 RAGAS 指标、3 轮评测迭代。这些数字比形容词有说服力。</li>
+      <li><strong>讲为什么，不只讲是什么。</strong>每个技术决策都要解释背后的 trade-off。</li>
+    </ul>
+  </div>
+
+  <!-- ===== 架构图：完整数据流 ===== -->
+  <div class="arch-diagram" style="background:#fff;border:2px solid #3b82f6;border-radius:12px;padding:24px 20px 16px;margin:16px 0 24px;overflow-x:auto">
+    <div style="font-weight:700;color:#1a365d;font-size:15px;margin-bottom:18px;text-align:center">📐 完整数据流架构图（面试口述顺序）</div>
+
+    <!-- Step 1 -->
+    <div style="margin-bottom:14px">
+      <div style="font-size:11px;font-weight:700;color:#3b82f6;margin-bottom:6px">🔵 第1步：请求入口 &amp; 前置处理（串行，约 2-3 秒）</div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;font-size:12px">
+        <div style="border:2px solid #3b82f6;border-radius:8px;padding:8px 14px;background:#eff6ff;text-align:center;min-width:120px">
+          <div style="font-weight:700;color:#1e40af">POST /chat/send</div>
+          <div style="color:#64748b;font-size:10px">conversationId<br>content: 原始问题</div>
+        </div>
+        <div style="font-size:18px;color:#94a3b8">→</div>
+        <div style="border:2px solid #8b5cf6;border-radius:8px;padding:8px 14px;background:#f5f3ff;text-align:center;min-width:140px">
+          <div style="font-weight:700;color:#6d28d9">① 意图识别</div>
+          <div style="color:#64748b;font-size:10px">LLM 调用 (~0.5-1s)<br>8分类 CoT Few-shot<br>准确率 96%</div>
+        </div>
+        <div style="font-size:18px;color:#94a3b8">→</div>
+        <div style="border:2px solid #8b5cf6;border-radius:8px;padding:8px 14px;background:#f5f3ff;text-align:center;min-width:160px">
+          <div style="font-weight:700;color:#6d28d9">② 查询改写</div>
+          <div style="color:#64748b;font-size:10px">LLM 调用 (~1-1.5s)<br>5策略: 精简/抽象/纠错<br>/版本归一化/上下文补全</div>
+        </div>
+        <div style="font-size:18px;color:#94a3b8">→</div>
+        <div style="border:2px solid #f59e0b;border-radius:8px;padding:8px 14px;background:#fffbeb;text-align:center;min-width:220px">
+          <div style="font-weight:700;color:#b45309">③ switch(intent) 路由</div>
+          <div style="color:#64748b;font-size:10px">
+            CONCEPT→runConceptAgent &nbsp;|&nbsp; API→runApiDocAgent<br>
+            COMMAND→runCommandAgent &nbsp;|&nbsp; ALARM→runAlarmAgent<br>
+            TROUBLESHOOT→runTroubleshootAgent &nbsp;|&nbsp; ...
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align:center;color:#94a3b8;margin:6px 0">⬇</div>
+
+    <!-- Step 2 -->
+    <div style="margin-bottom:14px">
+      <div style="font-size:11px;font-weight:700;color:#10b981;margin-bottom:6px">🟢 第2步：Agent 构建 &amp; 流式生命周期</div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;font-size:12px">
+        <div style="border:2px solid #10b981;border-radius:8px;padding:8px 14px;background:#ecfdf5;text-align:center;min-width:150px">
+          <div style="font-weight:700;color:#047857">LcmAgentService</div>
+          <div style="color:#64748b;font-size:10px">buildStream()<br>① 注册取消信号<br>② Flux.create<br>③ AiServices.builder()</div>
+        </div>
+        <div style="font-size:18px;color:#94a3b8">→</div>
+        <div style="border:2px solid #10b981;border-radius:8px;padding:8px 14px;background:#ecfdf5;text-align:center;min-width:240px">
+          <div style="font-weight:700;color:#047857">Agent 配置</div>
+          <div style="color:#64748b;font-size:10px">
+            System Prompt (角色+STRICT_RULE)<br>
+            ChatMemory (MessageWindow 10条, MySQL持久化)<br>
+            Tools (按意图差异化注入)<br>
+            StreamingChatModel (DashScope Qwen)
+          </div>
+        </div>
+        <div style="font-size:18px;color:#94a3b8">→</div>
+        <div style="border:2px solid #10b981;border-radius:8px;padding:8px 14px;background:#ecfdf5;text-align:center;min-width:200px">
+          <div style="font-weight:700;color:#047857">Flux 管线</div>
+          <div style="color:#64748b;font-size:10px">
+            takeUntilOther(cancelSignal)<br>
+            .subscribeOn(boundedElastic)<br>
+            .publishOn(parallel)
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align:center;color:#94a3b8;margin:6px 0">⬇</div>
+
+    <!-- Step 3 -->
+    <div style="margin-bottom:14px">
+      <div style="font-size:11px;font-weight:700;color:#f59e0b;margin-bottom:6px">🟡 第3步：LLM Tool Call → RAG 检索链路（核心，~150ms）</div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;font-size:12px;margin-bottom:8px">
+        <div style="border:2px solid #8b5cf6;border-radius:8px;padding:8px 12px;background:#f5f3ff;text-align:center;min-width:120px">
+          <div style="font-weight:700;color:#6d28d9">④ LLM 生成</div>
+          <div style="color:#64748b;font-size:10px">返回 tool_calls</div>
+        </div>
+        <div style="font-size:18px;color:#94a3b8">→</div>
+        <div style="border:2px solid #ef4444;border-radius:8px;padding:8px 12px;background:#fef2f2;text-align:center;min-width:160px">
+          <div style="font-weight:700;color:#dc2626">@Tool 执行</div>
+          <div style="color:#64748b;font-size:10px">
+            searchKnowledge(query)<br>searchApiDoc(query, ver)<br>searchCommand(query)
+          </div>
+        </div>
+        <div style="font-size:18px;color:#94a3b8">→</div>
+        <div style="border:2px solid #6366f1;border-radius:10px;padding:12px 18px;background:#eef2ff;text-align:center;min-width:520px">
+          <div style="font-weight:700;color:#4338ca;font-size:13px;margin-bottom:8px">
+            RetrievalService.retrieve() — 双路召回 → RRF融合 → BGE重排
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;justify-content:center;font-size:11px">
+            <div style="border:1px solid #c7d2fe;border-radius:6px;padding:6px 10px;background:#fff;min-width:130px">
+              <div style="font-weight:700;color:#4338ca">KNN 向量检索</div>
+              <div style="color:#64748b;font-size:10px">embedding→ES ANN<br>语义匹配, 1536维<br>取 maxCandidates 条</div>
+            </div>
+            <div style="font-size:16px;color:#6366f1;font-weight:700">+</div>
+            <div style="border:1px solid #c7d2fe;border-radius:6px;padding:6px 10px;background:#fff;min-width:130px">
+              <div style="font-weight:700;color:#4338ca">BM25 全文检索</div>
+              <div style="color:#64748b;font-size:10px">IK分词 (ik_smart)<br>关键词精确匹配<br>取 maxCandidates 条</div>
+            </div>
+            <div style="font-size:16px;color:#f59e0b;font-weight:700">→</div>
+            <div style="border:1px solid #fde68a;border-radius:6px;padding:6px 10px;background:#fffbeb;min-width:100px;text-align:center">
+              <div style="font-weight:700;color:#b45309">RRF 融合</div>
+              <div style="color:#64748b;font-size:10px">k=60<br>排名融合去重</div>
+            </div>
+            <div style="font-size:16px;color:#ef4444;font-weight:700">→</div>
+            <div style="border:1px solid #fecaca;border-radius:6px;padding:6px 10px;background:#fef2f2;min-width:130px;text-align:center">
+              <div style="font-weight:700;color:#dc2626">BGE-Reranker</div>
+              <div style="color:#64748b;font-size:10px">ONNX进程内推理<br>精排取 topK<br>🟢5 / 🔴7</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="text-align:center;font-size:10px;color:#64748b">
+        🟢 普通模式: maxCandidates=8, topK=5 &nbsp;|&nbsp; 🔴 深度模式(TROUBLESHOOT): maxCandidates=15, topK=7 &nbsp;|&nbsp; MIN_SCORE=0.3 过滤
+      </div>
+    </div>
+
+    <div style="text-align:center;color:#94a3b8;margin:6px 0">⬇</div>
+
+    <!-- Step 4 -->
+    <div style="margin-bottom:14px">
+      <div style="font-size:11px;font-weight:700;color:#8b5cf6;margin-bottom:6px">🟣 第4步：结果处理 &amp; SSE 输出</div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;font-size:12px">
+        <div style="border:2px solid #ef4444;border-radius:8px;padding:8px 12px;background:#fef2f2;text-align:center;min-width:180px">
+          <div style="font-weight:700;color:#dc2626">检索结果处理</div>
+          <div style="color:#64748b;font-size:10px">
+            提取 metadata (docId, chunkId, score)<br>
+            发送 [REFERENCE] → ⚠️缓存到pendingRefJsons<br>
+            持久化 chat_message.rag_references
+          </div>
+        </div>
+        <div style="font-size:18px;color:#94a3b8">→</div>
+        <div style="border:2px solid #8b5cf6;border-radius:8px;padding:8px 12px;background:#f5f3ff;text-align:center;min-width:140px">
+          <div style="font-weight:700;color:#6d28d9">⑤ LLM 最终生成</div>
+          <div style="color:#64748b;font-size:10px">基于检索结果<br>STRICT_RULE约束<br>Markdown 格式</div>
+        </div>
+        <div style="font-size:18px;color:#94a3b8">→</div>
+        <div style="border:2px solid #0ea5e9;border-radius:8px;padding:8px 14px;background:#f0f9ff;text-align:left;min-width:260px">
+          <div style="font-weight:700;color:#0369a1;text-align:center;margin-bottom:4px">📡 SSE 事件流</div>
+          <div style="font-size:10px;color:#64748b">
+            [READY]:msgId → [PROGRESS]:... → token流 →<br>
+            <span style="background:#fef3c7;padding:1px 4px">⚠️回答完成后统一发送</span> [REFERENCE]:[...] → [DONE]:convId
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align:center;color:#94a3b8;margin:6px 0">⬇</div>
+
+    <!-- Step 5 -->
+    <div style="margin-bottom:4px">
+      <div style="font-size:11px;font-weight:700;color:#64748b;margin-bottom:6px">⚫ 第5步：持久化 &amp; 清理</div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;font-size:12px">
+        <div style="border:2px solid #64748b;border-radius:8px;padding:8px 14px;background:#f8fafc;text-align:center;min-width:180px">
+          <div style="font-weight:700">MySQL 持久化</div>
+          <div style="color:#64748b;font-size:10px">回答·改写·引用·记忆</div>
+        </div>
+        <div style="font-size:18px;color:#94a3b8">|</div>
+        <div style="border:2px solid #64748b;border-radius:8px;padding:8px 14px;background:#f8fafc;text-align:center;min-width:180px">
+          <div style="font-weight:700">Caffeine + Redis</div>
+          <div style="color:#64748b;font-size:10px">检索缓存 TTL 300s</div>
+        </div>
+        <div style="font-size:18px;color:#94a3b8">|</div>
+        <div style="border:2px solid #64748b;border-radius:8px;padding:8px 14px;background:#f8fafc;text-align:center;min-width:180px">
+          <div style="font-weight:700">资源清理</div>
+          <div style="color:#64748b;font-size:10px">取消信号·LLM连接·部分内容保存</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 一句话串讲 -->
+  <div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;padding:14px 18px;margin-bottom:18px;font-size:13px;color:#0369a1;line-height:1.7">
+    <strong>🔑 面试口述版一句话串讲：</strong><br>
+    "请求进来先做<strong>意图识别</strong>——8分类，CoT + Few-shot，准确率 96%。然后走<strong>查询改写</strong>——5种策略一次 LLM 完成。根据意图<strong>路由</strong>到 8 个 Agent，每个有专属 Prompt 和 Tool。Tool 里走<strong>双路独立召回</strong>——KNN 向量 + BM25 全文，<strong>RRF 排名融合</strong>(k=60)后 <strong>BGE-Reranker ONNX 精排</strong>，正常取 top-5、排查深度取 top-7。检索附带<strong>完整引用元数据</strong>，缓存到回答流结束后统一发送并<strong>持久化 MySQL</strong>。全程 <strong>SSE 流式</strong>，WebFlux + Reactor，<strong>takeUntilOther</strong> 支持前端取消。"
+  </div>
+
+  <div class="tips">
+    <h4>🛡️ 被问到弱项时的三段式话术</h4>
+    <ul>
+      <li>① 坦诚："这部分我没有直接的实战经验。"</li>
+      <li>② 关联："但我了解相关的原理——[展示你的理解]。"</li>
+      <li>③ 意愿："这是我下一步想深入的方向——[表达学习计划]。"</li>
+    </ul>
+  </div>
+
+  <div class="tips">
+    <h4>💡 反问环节（展示专业性的 4 个问题）</h4>
+    <ul>
+      <li>"咱们智能客服的 RAG 链路现在是怎么做的？意图识别是分类模型还是 LLM？"</li>
+      <li>"客服对首字延迟很敏感，你们怎么控制在 1 秒以内的？"</li>
+      <li>"用户发商品截图时系统支持图片理解吗？多模态这块你们怎么做的？"</li>
+      <li>"AI 回答出错率你们怎么监控？有没有线上兜底机制？"</li>
+    </ul>
+  </div>
+
+  <div class="tips">
+    <h4>⏱️ 时间控制</h4>
+    <ul>
+      <li>简单问题（IK 分词器、@PostConstruct）：30-60 秒，精炼准确</li>
+      <li>中度问题（双路召回设计、缓存架构）：2-3 分钟，结论→细节→总结</li>
+      <li>复杂问题（意图识别优化、Plan-Execute 选型）：3-5 分钟，STAR 框架</li>
+      <li>不会的问题：30 秒，诚实 + 关联知识 + 学习意愿</li>
+    </ul>
+  </div>
+
+  <hr>
+
+  <div class="highlight-box" style="text-align:center">
+    <p style="font-size:17px; font-weight:700; margin-bottom:6px">你最大的优势不是"做过什么"，而是"理解了什么"。</p>
+    <p style="font-size:15px">每一行代码都是你写的、改的、优化的。<br>你不需要背答案——理解设计逻辑，自然就能讲清楚。</p>
+  </div>
+
+</div>
+
+<div class="footer" style="text-align:center; color:#94a3b8; font-size:13px; padding:20px 0; border-top:1px solid var(--border); margin-top:36px">
+  LCM 智能问答助手 · 面试问答全案 · 2026-06-09 · 共 66 题完整回答脚本（Q1-66，编号连续无断号）
+</div>
+
+</div>
+</body>
+</html>
